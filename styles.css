@@ -992,3 +992,29 @@ summary {
     color: #121212;
   }
 }
+
+/* Business details in the Contact section */
+.business-details {
+  margin-top: 1.25rem;
+  padding: 1.2rem 1.2rem 1.25rem;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.business-details p {
+  margin: 0;
+}
+
+.business-details .contact-label {
+  margin-bottom: 0.4rem;
+}
+
+.business-details a {
+  color: var(--ink);
+  text-decoration-color: var(--cyan);
+  text-underline-offset: 0.2em;
+}
