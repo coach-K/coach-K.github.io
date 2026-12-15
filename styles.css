@@ -37,6 +37,14 @@
 @font-face {
   font-family: "Poppins";
   font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("assets/fonts/poppins-latin-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url("assets/fonts/poppins-latin-700.woff2") format("woff2");
@@ -183,13 +191,18 @@ img {
     text-decoration: underline;
   }
 
+  #pf2 .bi {
+    z-index: 0 !important;
+  }
+
   .cv-edu-patch {
     position: absolute;
     left: 0;
     top: 0;
     width: 612px;
     height: 792px;
-    z-index: 8;
+    z-index: 20 !important;
+    isolation: isolate;
     pointer-events: none;
   }
 
@@ -199,8 +212,11 @@ img {
     z-index: 1;
   }
 
-  .cv-edu-patch .t {
+  .cv-edu-patch .cv-edu-line,
+  .cv-edu-patch .cv-edu-bul-item {
     z-index: 2;
+    font-family: "Poppins", system-ui, sans-serif !important;
+    font-synthesis: none;
   }
 }
 
