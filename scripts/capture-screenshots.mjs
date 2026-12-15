@@ -8,28 +8,60 @@ const root = path.join(__dirname, "..");
 const outDir = path.join(root, "docs/screenshots");
 const baseUrl = process.env.CV_BASE_URL || "http://127.0.0.1:8765/";
 
+async function applyCvScale(page) {
+  await page.evaluate(() => {
+    const CV_W = 612;
+    document.querySelectorAll(".cv-page-slot").forEach((slot) => {
+      const inner = slot.querySelector(".cv-page-inner");
+      if (!inner) return;
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        inner.style.removeProperty("transform");
+        return;
+      }
+      const w = slot.getBoundingClientRect().width;
+      const scale = w / CV_W;
+      inner.style.transform = `scale(${scale})`;
+      inner.style.transformOrigin = "top left";
+    });
+  });
+}
+
 async function screenshotPage(page, viewport, name) {
   await page.setViewportSize(viewport);
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(500);
+  await applyCvScale(page);
+  await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(outDir, name), fullPage: true });
 }
 
 async function main() {
   await mkdir(outDir, { recursive: true });
   const browser = await chromium.launch();
-  const page = await browser.newPage();
-  await screenshotPage(page, { width: 1440, height: 2200 }, "portfolio-desktop-1440.png");
-  await screenshotPage(page, { width: 820, height: 2600 }, "portfolio-tablet-820.png");
-  await screenshotPage(page, { width: 390, height: 4200 }, "portfolio-mobile-390.png");
 
-  await page.setViewportSize({ width: 1440, height: 1200 });
-  await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(400);
-  await page.locator(".page-1 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page1-crop-1440.png") });
-  await page.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page2-crop-1440.png") });
+  const desktop = await browser.newPage();
+  await screenshotPage(desktop, { width: 1440, height: 2200 }, "portfolio-desktop-1440.png");
+  await screenshotPage(desktop, { width: 820, height: 2600 }, "portfolio-tablet-820.png");
+
+  await desktop.setViewportSize({ width: 1440, height: 1200 });
+  await desktop.goto(baseUrl, { waitUntil: "networkidle" });
+  await desktop.evaluate(() => document.fonts.ready);
+  await applyCvScale(desktop);
+  await desktop.waitForTimeout(400);
+  await desktop.locator(".page-1 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page1-crop-1440.png") });
+  await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page2-crop-1440.png") });
+  await desktop.close();
+
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+  });
+  const mobilePage = await mobile.newPage();
+  await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
+  await mobilePage.evaluate(() => document.fonts.ready);
+  await mobilePage.waitForTimeout(400);
+  await mobilePage.screenshot({ path: path.join(outDir, "portfolio-mobile-390.png"), fullPage: true });
+  await mobile.close();
 
   await browser.close();
   console.log("Done:", outDir);

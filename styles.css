@@ -9,10 +9,10 @@
   --cv-pt-w: 612;
   --cv-pt-h: 792;
   --cv-display-max: 960px;
-  --cv-side-left: 11.14%;
-  --cv-side-width: 30.07%;
-  --cv-main-left: 48.07%;
-  --cv-main-right: 3.2%;
+  --cv-side-left: 68.2px;
+  --cv-side-width: 182px;
+  --cv-main-x: 294.19px;
+  --cv-page-pad-r: 15px;
   --cv-body-px: 9.5px;
   --cv-line-px: 13.424px;
   --font-sans: "Poppins", system-ui, sans-serif;
@@ -126,11 +126,10 @@ img {
   gap: 0;
 }
 
-/* Viewport slot reserves scaled height; inner is always 612×792 px (= PDF pt) */
+/* Slot size W×(792/612)W; inner 612×792 scaled via assets/cv-scale.js (unitless scale) */
 .cv-page-slot {
-  --cv-display-w: min(96vw, var(--cv-display-max));
-  width: var(--cv-display-w);
-  height: calc(var(--cv-display-w) * var(--cv-pt-h) / var(--cv-pt-w));
+  width: min(96vw, var(--cv-display-max));
+  aspect-ratio: 612 / 792;
   position: relative;
   overflow: hidden;
   box-shadow: 0 6px 28px rgb(0 0 0 / 14%);
@@ -145,10 +144,8 @@ img {
   height: 792px;
   position: absolute;
   top: 0;
-  left: 50%;
-  margin-left: -306px;
-  transform: scale(calc(var(--cv-display-w) / 612px));
-  transform-origin: top center;
+  left: 0;
+  transform-origin: top left;
   background: var(--cv-white);
   font-size: var(--cv-body-px);
   line-height: var(--cv-line-px);
@@ -178,24 +175,24 @@ img {
 }
 
 .cv-p1-name {
-  left: var(--cv-main-left);
-  right: var(--cv-main-right);
-  top: 5.74%;
-  font-size: 39px;
+  left: var(--cv-main-x);
+  top: 45.47px;
+  max-width: 293.25px;
+  font-size: 40px;
   font-weight: 700;
-  line-height: 40px;
+  line-height: 55.5px;
   color: var(--cv-coral);
   white-space: nowrap;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.085em;
 }
 
 .cv-p1-tagline {
-  left: var(--cv-main-left);
-  top: 11.63%;
+  left: var(--cv-main-x);
+  top: 92.09px;
   font-size: 23px;
   font-weight: 500;
-  line-height: 24px;
-  letter-spacing: 0.1em;
+  line-height: 24.68px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cv-body);
   white-space: nowrap;
@@ -206,15 +203,17 @@ img {
   font-size: 23px;
   font-weight: 700;
   line-height: 25px;
-  letter-spacing: 0.08em;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--cv-coral);
   white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .cv-main-col {
-  left: var(--cv-main-left);
-  right: var(--cv-main-right);
+  left: var(--cv-main-x);
+  right: var(--cv-page-pad-r);
 }
 
 .cv-side-col {
@@ -235,19 +234,22 @@ img {
 
 .cv-role-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 500;
-  line-height: 21px;
-  letter-spacing: 0.02em;
+  line-height: 21.6px;
+  letter-spacing: -0.09em;
   text-transform: uppercase;
   color: var(--cv-teal);
   white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .cv-p2-vol > .cv-role-title:first-of-type {
-  white-space: normal;
-  font-size: 19px;
-  line-height: 20px;
+  white-space: nowrap;
+  font-size: 14.75px;
+  line-height: 21.6px;
+  letter-spacing: -0.075em;
 }
 
 .cv-role-title--spaced {
@@ -271,7 +273,7 @@ img {
 }
 
 .cv-p1-main {
-  top: 18.94%;
+  top: 149.99px;
   bottom: 8px;
   overflow: hidden;
 }
@@ -288,13 +290,8 @@ img {
   margin-top: 3px;
 }
 
-.page-1 .cv-main-block:first-of-type .cv-role-title {
-  font-size: 18.5px;
-  letter-spacing: 0.01em;
-}
-
 .cv-p1-sidebar {
-  top: 38.31%;
+  top: 303.39px;
   bottom: 6px;
   overflow: hidden;
   color: var(--cv-white);
@@ -311,7 +308,7 @@ img {
 
 .cv-list {
   margin: 3px 0 0;
-  padding-left: 9px;
+  padding-left: 12.22px;
   list-style: disc;
   font-size: var(--cv-body-px);
   font-weight: 300;
@@ -380,9 +377,9 @@ img {
 }
 
 .cv-p1-portrait {
-  left: 13.4%;
-  top: 5.3%;
-  width: 25%;
+  left: 82px;
+  top: 42px;
+  width: 153px;
 }
 
 .cv-portrait-frame {
@@ -398,7 +395,7 @@ img {
 }
 
 .cv-p2-sidebar {
-  top: 8.35%;
+  top: 66.17px;
   bottom: 6px;
   overflow: hidden;
 }
@@ -418,7 +415,7 @@ img {
 }
 
 .cv-p2-main {
-  top: 8.35%;
+  top: 66.17px;
   bottom: 6px;
   overflow: hidden;
 }
@@ -435,6 +432,8 @@ img {
 .cv-p2-vol-h {
   margin-top: 30px;
   margin-bottom: 5px;
+  font-size: 22px;
+  letter-spacing: -0.045em;
 }
 
 .cv-p2-contact {
@@ -669,16 +668,21 @@ img {
   }
 
   .cv-side-text,
+  .cv-side-list,
+  .cv-role-meta,
+  .cv-list,
+  .cv-list li {
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+  }
+
+  .cv-side-text,
   .cv-side-list {
-    font-size: 16px;
-    line-height: 1.5;
     padding: 0 1.25rem 1.25rem;
     text-align: left;
   }
 
   .cv-interests-lines {
-    font-size: 16px;
-    line-height: 1.5;
     padding: 0 1.25rem 1.25rem;
     list-style: none;
     text-align: left;
