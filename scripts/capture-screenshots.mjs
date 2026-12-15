@@ -50,6 +50,24 @@ async function main() {
   await desktop.waitForTimeout(400);
   await desktop.locator(".page-1 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page1-crop-1440.png") });
   await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page2-crop-1440.png") });
+
+  await desktop.locator(".page-2").scrollIntoViewIfNeeded();
+  await desktop.waitForTimeout(200);
+  const eduClip1440 = await desktop.locator(".page-2 .cv-page-inner").boundingBox();
+  if (eduClip1440) {
+    const top = eduClip1440.y + eduClip1440.height * 0.36;
+    const height = eduClip1440.height * 0.48;
+    await desktop.screenshot({
+      path: path.join(outDir, "education-1440.png"),
+      clip: {
+        x: eduClip1440.x,
+        y: top,
+        width: eduClip1440.width,
+        height: Math.ceil(height),
+      },
+    });
+  }
+
   await desktop.close();
 
   const mobile = await browser.newContext({
@@ -92,6 +110,35 @@ async function main() {
       dpr,
     };
   });
+  await mobilePage.evaluate(() => {
+    const headings = [...document.querySelectorAll(".cv-mobile-h")];
+    const schools = headings.find((h) => /schools attended/i.test(h.textContent || ""));
+    schools?.scrollIntoView({ block: "start" });
+  });
+  await mobilePage.waitForTimeout(300);
+  const eduClip390 = await mobilePage.evaluate(() => {
+    const headings = [...document.querySelectorAll(".cv-mobile-h")];
+    const schools = headings.find((h) => /schools attended/i.test(h.textContent || ""));
+    const volunteer = headings.find((h) => /volunteer/i.test(h.textContent || ""));
+    if (!schools || !volunteer) return null;
+    const top = Math.max(0, schools.getBoundingClientRect().top - 8);
+    const bottom = volunteer.getBoundingClientRect().top + 12;
+    const height = bottom - top;
+    if (height < 40) return null;
+    return {
+      x: 0,
+      y: top,
+      width: document.documentElement.clientWidth,
+      height: Math.ceil(height),
+    };
+  });
+  if (eduClip390) {
+    await mobilePage.screenshot({
+      path: path.join(outDir, "education-390.png"),
+      clip: eduClip390,
+    });
+  }
+
   if (page2Region) {
     const fullTmp = path.join(outDir, "_mobile-full-390-tmp.png");
     await mobilePage.screenshot({ path: fullTmp, fullPage: true });

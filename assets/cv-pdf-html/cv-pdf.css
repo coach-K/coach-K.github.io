@@ -495,3 +495,41 @@
 .x1{left:391.999984pt;}
 .x14{left:408.550138pt;}
 }
+
+/* cv-education-content-patch */
+.y_edu_map{bottom:456.5000px;}
+.y_edu_cs{bottom:436.9000px;}
+.y_edu_iff{bottom:411.3000px;}
+.y_edu_af{bottom:392.4000px;}
+.y_edu_se{bottom:375.5000px;}
+.y_edu_ab0{bottom:340.1000px;}
+#pf2 .y_edu_ab0::before{content:"•  ";}
+.y_edu_ab1{bottom:326.6000px;}
+#pf2 .y_edu_ab1::before{content:"•  ";}
+.y_edu_ab2{bottom:313.1000px;}
+#pf2 .y_edu_ab2::before{content:"•  ";}
+.y_edu_ab3{bottom:299.6000px;}
+#pf2 .y_edu_ab3::before{content:"•  ";}
+.y_edu_ab4{bottom:286.1000px;}
+#pf2 .y_edu_ab4::before{content:"•  ";}
+.y_edu_ab5{bottom:272.6000px;}
+#pf2 .y_edu_ab5::before{content:"•  ";}
+.y_edu_ab6{bottom:259.1000px;}
+#pf2 .y_edu_ab6::before{content:"•  ";}
+.y_edu_ab7{bottom:245.6000px;}
+#pf2 .y_edu_ab7::before{content:"•  ";}
+.y_edu_vol{bottom:213.4000px;}
+.y_edu_vr{bottom:178.7000px;}
+.y_edu_vm{bottom:161.4000px;}
+.y_edu_vb0{bottom:139.5000px;}
+.y_edu_vb1{bottom:126.1000px;}
+.y_edu_vb2{bottom:112.7000px;}
+.y_edu_vb3{bottom:99.3000px;}
+.y_edu_vb4{bottom:85.9000px;}
+.y_edu_njs{bottom:50.3000px;}
+#pf2 .c.x1.y73.w11.he{display:none!important;}
+#pf2 .y_edu_vb0::before{content:"•  ";}
+#pf2 .y_edu_vb1::before{content:"•  ";}
+#pf2 .y_edu_vb2::before{content:"•  ";}
+#pf2 .y_edu_vb3::before{content:"•  ";}
+#pf2 .y_edu_vb4::before{content:"•  ";}

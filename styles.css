@@ -182,6 +182,26 @@ img {
   .cv-pdf-root a {
     text-decoration: underline;
   }
+
+  .cv-edu-patch {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 612px;
+    height: 792px;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .cv-edu-cover {
+    position: absolute;
+    background: #fff;
+    z-index: 1;
+  }
+
+  .cv-edu-patch .t {
+    z-index: 2;
+  }
 }
 
 @media (max-width: 767px) {
