@@ -274,20 +274,22 @@ img {
   .cv-mobile-name {
     margin: 0.75rem 0 0.35rem;
     font-family: "Poppins", sans-serif;
-    font-size: 1.65rem;
+    font-size: clamp(1.95rem, 9.2vw, 2.35rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     color: var(--cv-coral);
+    white-space: nowrap;
   }
 
   .cv-mobile-tagline {
     margin: 0 0 0.15rem;
     font-family: "Poppins", sans-serif;
-    font-size: 0.72rem;
+    font-size: clamp(0.95rem, 4.1vw, 1rem);
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--cv-body);
+    white-space: nowrap;
   }
 
   .cv-mobile-panel {
@@ -313,6 +315,8 @@ img {
     max-width: 100%;
     height: auto;
     margin: 0;
+    padding: 0;
+    line-height: 0;
     vertical-align: top;
   }
 

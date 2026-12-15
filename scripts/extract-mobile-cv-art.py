@@ -19,9 +19,9 @@ CAP_TEAL_PAD_PT = 16
 # Crop boxes: (page, x0, y0, x1, y1) in PDF points; y from top of page.
 CROPS: dict[str, tuple[int, float, float, float, float]] = {
     "hero-page1.png": (1, 0, 0, 262, 206),
-    "panel-cap-page1.png": (1, 0, 198, 262, 312),
 }
-CAP_IMAGES = frozenset({"panel-cap-page1.png"})
+CAP_IMAGES = frozenset()
+PAGE_WIDTH_PT = 612.0
 
 PHOTO_CX_PT = 158.398438
 PHOTO_CY_PT = 119.226562
@@ -41,24 +41,40 @@ def ensure_no_text_pdf() -> Path:
 
 def render_page(pdf: Path, page: int, dest: Path) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    out_base = dest.with_suffix("")
-    subprocess.check_call(
-        [
-            "pdftocairo",
-            "-png",
-            "-f",
-            str(page),
-            "-l",
-            str(page),
-            "-singlefile",
-            "-r",
-            str(RENDER_DPI),
-            str(pdf),
-            str(out_base),
-        ],
-        cwd=ROOT,
-    )
-    return out_base.with_suffix(".png")
+    out = dest.with_suffix(".png") if dest.suffix else dest
+    if not str(dest).endswith(".png"):
+        out = Path(str(dest) + ".png")
+    try:
+        out_base = out.with_suffix("")
+        subprocess.check_call(
+            [
+                "pdftocairo",
+                "-png",
+                "-f",
+                str(page),
+                "-l",
+                str(page),
+                "-singlefile",
+                "-r",
+                str(RENDER_DPI),
+                str(pdf),
+                str(out_base),
+            ],
+            cwd=ROOT,
+        )
+        return out_base.with_suffix(".png")
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        try:
+            import fitz
+        except ImportError:
+            subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pymupdf"])
+            import fitz
+
+        doc = fitz.open(pdf)
+        zoom = RENDER_DPI / 72.0
+        pix = doc[page - 1].get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False)
+        pix.save(str(out))
+        return out
 
 
 def crop_box(page_box: tuple[int, float, float, float, float]) -> tuple[int, int, int, int]:
@@ -72,7 +88,7 @@ def crop_box(page_box: tuple[int, float, float, float, float]) -> tuple[int, int
     )
 
 
-def finish_panel_cap(im: "Image.Image", sidebar_pt: float = 262.0) -> "Image.Image":
+def finish_panel_cap(im: "Image.Image", sidebar_pt: float = PAGE_WIDTH_PT) -> "Image.Image":
     import numpy as np
     from PIL import Image
 
@@ -186,13 +202,6 @@ def main() -> None:
         if filename in CAP_IMAGES and cap_has_baked_heading(dest):
             print(f"WARNING: baked heading detected in {filename}", file=sys.stderr)
             sys.exit(3)
-
-    cap1 = OUT / "panel-cap-page1.png"
-    cap2 = OUT / "panel-cap-page2.png"
-    if cap1.is_file():
-        cap2.write_bytes(cap1.read_bytes())
-        dimensions["panel-cap-page2.png"] = list(dimensions["panel-cap-page1.png"])
-        print("Wrote", cap2, "(same arch as page-1 cap)")
 
     (OUT / "dimensions.json").write_text(json.dumps(dimensions, indent=2) + "\n", encoding="utf-8")
 

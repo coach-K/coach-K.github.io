@@ -1,0 +1,20 @@
+{
+  "name": "Kehinde Ogunde \u2014 Software Engineer",
+  "short_name": "K. Ogunde",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#21cdb4",
+  "theme_color": "#21cdb4",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

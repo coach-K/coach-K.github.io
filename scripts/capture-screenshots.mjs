@@ -205,8 +205,18 @@ async function main() {
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.evaluate(() => document.fonts.ready);
   await mobilePage.waitForTimeout(400);
-  const heroSitePath = path.join(outDir, "mobile-hero-site-390.png");
-  await mobilePage.locator(".cv-mobile-hero-art").screenshot({ path: heroSitePath });
+  await mobilePage.locator(".cv-mobile-hero").screenshot({
+    path: path.join(outDir, "mobile-hero-390.png"),
+  });
+  const execPanel = mobilePage.locator("section.cv-mobile-panel").first();
+  await execPanel.scrollIntoViewIfNeeded();
+  await mobilePage.waitForTimeout(200);
+  await execPanel.screenshot({
+    path: path.join(outDir, "mobile-exec-summary-390.png"),
+  });
+  await mobilePage.locator(".cv-mobile-panel--tail").screenshot({
+    path: path.join(outDir, "mobile-achievements-390.png"),
+  });
   await mobilePage.screenshot({ path: path.join(outDir, "portfolio-mobile-390.png"), fullPage: true });
   await mobilePage.goto(`${baseUrl}contact/`, { waitUntil: "networkidle" });
   await mobilePage.waitForTimeout(300);
@@ -301,6 +311,37 @@ async function main() {
   await mobile360Page.waitForTimeout(400);
   await mobile360Page.screenshot({ path: path.join(outDir, "portfolio-mobile-360.png"), fullPage: true });
   await mobile360.close();
+
+  for (const width of [360, 390, 430]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 2 });
+    const pg = await ctx.newPage();
+    await pg.goto(baseUrl, { waitUntil: "networkidle" });
+    await pg.waitForTimeout(200);
+    const issues = await pg.evaluate(() => {
+      const out = { overflow: false, caps: [] };
+      out.overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+      const vw = document.documentElement.clientWidth;
+      for (const panel of document.querySelectorAll("section.cv-mobile-panel")) {
+        const cap = panel.querySelector(".cv-mobile-panel-cap");
+        if (!cap) continue;
+        const capW = cap.getBoundingClientRect().width;
+        const panelW = panel.getBoundingClientRect().width;
+        if (Math.abs(capW - panelW) > 1.5 || Math.abs(capW - vw) > 1.5) {
+          out.caps.push({ capW, panelW, vw });
+        }
+      }
+      return out;
+    });
+    if (issues.overflow) {
+      console.error(`FAIL: horizontal scroll at viewport ${width}px`);
+      process.exitCode = 1;
+    }
+    if (issues.caps.length) {
+      console.error(`FAIL: panel cap width mismatch at ${width}px`, issues.caps);
+      process.exitCode = 1;
+    }
+    await ctx.close();
+  }
 
   await mobile.close();
 
