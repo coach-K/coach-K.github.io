@@ -5,6 +5,8 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const baseUrl = process.env.CV_BASE_URL || "http://127.0.0.1:8765/";
 const TOLERANCE = 0.05;
+const WIDTH_TOLERANCE = 0.03;
+const META_WIDTH_SAMPLE = "Computer Science | 2011 - 2013";
 
 async function applyCvScale(page) {
   await page.evaluate(() => {
@@ -44,6 +46,38 @@ async function runCheck(page, viewport) {
 
       function boxesOverlap(a, b) {
         return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      }
+
+      function textRangeWidth(el) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().width;
+      }
+
+      function naturalPoppinsWidth(el, text, scale) {
+        const s = getComputedStyle(el);
+        const host = inner.querySelector(".cv-edu-flow") || inner;
+        const m = document.createElement("span");
+        m.textContent = text;
+        m.style.cssText = [
+          "position:absolute",
+          "left:0",
+          "top:0",
+          "visibility:hidden",
+          "pointer-events:none",
+          `font-family:${s.fontFamily}`,
+          `font-size:${s.fontSize}`,
+          `font-weight:${s.fontWeight}`,
+          "letter-spacing:0",
+          "word-spacing:normal",
+          "font-kerning:normal",
+          "font-feature-settings:normal",
+          "white-space:nowrap",
+        ].join(";");
+        host.appendChild(m);
+        const w = m.getBoundingClientRect().width / scale;
+        m.remove();
+        return w;
       }
 
       const errors = [];
@@ -139,9 +173,29 @@ async function runCheck(page, viewport) {
       }
 
       const flowBottomPage = (flowRect.bottom - innerRect.top) / scale;
+
+      const metaSample = flow.querySelector(":scope > .cv-edu-meta");
+      if (metaSample) {
+        const metaText = (metaSample.textContent || "").trim();
+        if (metaText !== "Computer Science | 2011 - 2013") {
+          errors.push(`unexpected meta sample text: "${metaText}"`);
+        } else {
+          const rendered = textRangeWidth(metaSample) / scale;
+          const natural = naturalPoppinsWidth(metaSample, metaText, scale);
+          const rel = Math.abs(rendered - natural) / natural;
+          if (rel > 0.03) {
+            errors.push(
+              `meta line width drift: rendered ${rendered.toFixed(2)}px vs natural ${natural.toFixed(2)}px (${(rel * 100).toFixed(2)}%)`,
+            );
+          }
+        }
+      } else {
+        errors.push("missing Computer Science meta line for width check");
+      }
+
       return { errors, scale, flowBottomPage };
     },
-    { tolerance: TOLERANCE },
+    { tolerance: TOLERANCE, widthTolerance: WIDTH_TOLERANCE },
   );
 
   return { viewport, ...result };

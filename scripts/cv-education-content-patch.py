@@ -31,15 +31,18 @@ FS_META = 45.155553 * 0.25
 FS_BUL = 37.619998 * 0.25
 LH_BUL = 13.5
 
-# Vertical rhythm from Canva PDF page 2 (top-origin px).
-GAP_ROLE_META = 12.0
-GAP_META_SEC = 10.0
+# Vertical rhythm from Canva PDF page 2 (top-origin px between line tops).
+GAP_ROLE_META = 7.0  # ~20.1px role-top → meta-top with line-height 1
+GAP_META_SEC = 24.0  # section heading breathing (≈ SCHOOLS → first role)
 GAP_SEC_ROLE = 12.0
-GAP_META_BUL = 12.0
+GAP_META_BUL = 16.0
 GAP_BUL_ITEM = 0.0
-GAP_SEC_BLOCK = 16.0
+GAP_SEC_BLOCK = 26.0
 GAP_NEST_ROLE = 8.0
-GAP_ROLE_BUL = 10.0
+GAP_ROLE_BUL = 12.0
+BULLET_TEXT_INDENT = 306.41 - X_COL
+BULLET_GLYPH_LEFT = 300.0 - X_COL
+BULLET_DOT = 2.5
 
 
 def _cover(left: float, top: float, w: float, h: float) -> str:
@@ -66,11 +69,20 @@ src:url("../fonts/poppins-latin-700.woff2") format("woff2");}
 
 def flow_layout_css() -> str:
     return f"""
+#pf2 .cv-edu-flow,
+#pf2 .cv-edu-flow *{{
+letter-spacing:0!important;word-spacing:normal!important;
+font-kerning:normal!important;font-feature-settings:normal!important;
+font-variant-ligatures:normal!important;font-variant-numeric:normal!important;
+-moz-font-feature-settings:normal!important;-webkit-font-feature-settings:normal!important;
+text-rendering:auto!important;white-space:normal!important;unicode-bidi:normal!important;
+text-align:left!important;font-synthesis:none!important;
+font-family:"Poppins",system-ui,sans-serif!important;
+text-decoration:none!important;
+}}
 #pf2 .cv-edu-flow{{
 position:absolute;left:{X_COL:.2f}px;top:{FLOW_TOP:.2f}px;width:{COL_W:.2f}px;
 box-sizing:border-box;margin:0;padding:0;
-font-family:"Poppins",system-ui,sans-serif;font-synthesis:none;
-text-decoration:none!important;
 --cv-g-role-meta:{GAP_ROLE_META:.2f}px;
 --cv-g-meta-sec:{GAP_META_SEC:.2f}px;
 --cv-g-sec-role:{GAP_SEC_ROLE:.2f}px;
@@ -80,33 +92,40 @@ text-decoration:none!important;
 --cv-g-nest-role:{GAP_NEST_ROLE:.2f}px;
 --cv-g-role-bul:{GAP_ROLE_BUL:.2f}px;
 }}
-#pf2 .cv-edu-flow *{{text-decoration:none!important;}}
 #pf2 .cv-edu-sec{{
 margin:0 0 var(--cv-g-sec-role) 0;padding:0;
-font-weight:700;font-size:{FS_SEC:.4f}px;line-height:1.2;
-color:rgb(236,81,54);letter-spacing:0;
+font-weight:700;font-size:{FS_SEC:.4f}px;line-height:1;
+color:rgb(236,81,54);
 }}
 #pf2 .cv-edu-sec.cv-edu-sec--block{{margin-top:var(--cv-g-sec-block);}}
-#pf2 .cv-edu-meta + .cv-edu-sec{{margin-top:var(--cv-g-meta-sec);margin-bottom:var(--cv-g-sec-role);}}
+#pf2 .cv-edu-meta + .cv-edu-sec{{
+margin-top:var(--cv-g-meta-sec);margin-bottom:var(--cv-g-sec-role);
+}}
+#pf2 .cv-edu-meta:has(+ .cv-edu-sec){{margin-bottom:0;}}
 #pf2 .cv-edu-role{{
 margin:0 0 var(--cv-g-role-meta) 0;padding:0;
-font-weight:500;font-size:{FS_ROLE:.4f}px;line-height:1.2;
-color:rgb(33,205,180);letter-spacing:0;
+font-weight:500;font-size:{FS_ROLE:.4f}px;line-height:1;
+color:rgb(33,205,180);
 }}
 #pf2 .cv-edu-meta{{
 margin:0 0 var(--cv-g-meta-bul) 0;padding:0;
-font-weight:500;font-size:{FS_META:.4f}px;line-height:1.2;
-color:rgb(80,89,91);letter-spacing:0;
+font-weight:500;font-size:{FS_META:.4f}px;line-height:1;
+color:rgb(80,89,91);
 }}
 #pf2 .cv-edu-bul{{
 margin:0;padding:0;list-style:none;
 }}
 #pf2 .cv-edu-bul li{{
-margin:0 0 var(--cv-g-bul-item) 0;padding:0 0 0 0.85em;text-indent:-0.85em;
+position:relative;margin:0 0 var(--cv-g-bul-item) 0;
+padding:0 0 0 {BULLET_TEXT_INDENT:.2f}px;text-indent:0;
 font-weight:300;font-size:{FS_BUL:.4f}px;line-height:{LH_BUL:.2f}px;
-color:rgb(80,89,91);letter-spacing:0;
+color:rgb(80,89,91);
 }}
-#pf2 .cv-edu-bul li::marker{{content:none;}}
+#pf2 .cv-edu-bul li::before{{
+content:"";position:absolute;left:{BULLET_GLYPH_LEFT:.2f}px;top:{LH_BUL * 0.5:.2f}px;
+width:{BULLET_DOT:.2f}px;height:{BULLET_DOT:.2f}px;border-radius:50%;
+background:currentColor;transform:translate(-50%,-50%);
+}}
 #pf2 .cv-edu-role.cv-edu-role--nest{{margin-top:var(--cv-g-nest-role);margin-bottom:var(--cv-g-role-bul);}}
 #pf2 .cv-edu-measure{{
 position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
@@ -131,7 +150,7 @@ def _bul_list(items: list[list[str]]) -> str:
     lis: list[str] = []
     for parts in items:
         body = " ".join(parts)
-        lis.append(f"<li>• {_esc(body)}</li>")
+        lis.append(f"<li>{_esc(body)}</li>")
     return '<ul class="cv-edu-bul">' + "".join(lis) + "</ul>"
 
 
@@ -161,8 +180,8 @@ def education_css_and_markup() -> tuple[str, str]:
     ]
 
     covers = [
-        _cover(288.0, 312.0, 318.0, 200.0),
-        _cover(288.0, 500.0, 318.0, 235.0),
+        _cover(286.0, 310.0, 322.0, 205.0),
+        _cover(286.0, 498.0, 322.0, 240.0),
     ]
 
     flow = f"""
@@ -178,7 +197,7 @@ def education_css_and_markup() -> tuple[str, str]:
 <p class="cv-edu-meta">{_esc("The Salvation Army Division, San Diego, USA | 2023")}</p>
 {_bul_list(vol_items)}
 <p class="cv-edu-role cv-edu-role--nest">{_esc("(OPEN SOURCE) NESTJS")}</p>
-<ul class="cv-edu-bul"><li>• {_esc("File upload: memory buffering vs disk storage and file size limits for Multer (merged by NestJS creator Kamil Myśliwiec)")}</li></ul>
+<ul class="cv-edu-bul"><li>{_esc("File upload: memory buffering vs disk storage and file size limits for Multer (merged by NestJS creator Kamil Myśliwiec)")}</li></ul>
 <div class="cv-edu-measure" aria-hidden="true">
 <div class="t m0 ff2 fs1 fc0 cv-edu-pdf-ref" data-cv-ref="section">Mg</div>
 <div class="t m0 ff2 fs3 fc2 cv-edu-pdf-ref" data-cv-ref="role">Mg</div>

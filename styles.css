@@ -212,15 +212,18 @@ img {
     z-index: 1;
   }
 
-  .cv-edu-patch .cv-edu-flow {
+  .cv-edu-patch .cv-edu-flow,
+  .cv-edu-patch .cv-edu-flow * {
     z-index: 2;
     font-family: "Poppins", system-ui, sans-serif !important;
     font-synthesis: none;
     text-decoration: none !important;
-  }
-
-  .cv-edu-patch .cv-edu-flow * {
-    text-decoration: none !important;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    font-kerning: normal !important;
+    font-feature-settings: normal !important;
+    unicode-bidi: normal !important;
+    white-space: normal !important;
   }
 }
 

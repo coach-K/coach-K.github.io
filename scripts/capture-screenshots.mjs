@@ -68,6 +68,25 @@ async function main() {
     });
   }
 
+  const zoomCtx = await browser.newContext({
+    viewport: { width: 1440, height: 2200 },
+    deviceScaleFactor: 2,
+  });
+  const zoomPage = await zoomCtx.newPage();
+  await zoomPage.goto(baseUrl, { waitUntil: "networkidle" });
+  await zoomPage.evaluate(() => document.fonts.ready);
+  await applyCvScale(zoomPage);
+  await zoomPage.locator(".page-2").scrollIntoViewIfNeeded();
+  await zoomPage.waitForTimeout(400);
+  const flowShot = zoomPage.locator("#pf2 .cv-edu-flow");
+  if (await flowShot.count()) {
+    await flowShot.screenshot({
+      path: path.join(outDir, "education-zoom-1440.png"),
+      animations: "disabled",
+    });
+  }
+  await zoomCtx.close();
+
   await desktop.close();
 
   const mobile = await browser.newContext({
