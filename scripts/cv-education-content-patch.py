@@ -23,10 +23,10 @@ CSS_PATH = OUT / "cv-pdf.css"
 PAGE_W = 612.0
 PAGE_H = 792.0
 X_COL = 294.19
-# Keztrip bullet column (PDF page 2, top-origin).
-BULLET_TEXT_RIGHT = 598.58
+# Right-column text ends before the yellow arc (PDF page 2, top-origin).
+BULLET_TEXT_RIGHT = 568.0
 COL_W = BULLET_TEXT_RIGHT - X_COL
-FLOW_TOP = 317.0
+FLOW_TOP = 306.0
 # Reserve painted area (page px) so scaled inner + element screenshots stay visible.
 FLOW_BOX_H = 452.0
 
@@ -38,17 +38,17 @@ FS_SEC = 60.197997
 FS_ROLE = 52.662664
 FS_META = 45.155553
 FS_BUL = 37.619998
-LH_BUL = 13.5 * INNER
+LH_BUL = 12.0 * INNER
 
 # Vertical rhythm in page px (pre-transform); multiplied inside inner.
 GAP_ROLE_META = 7.0
-GAP_META_SEC = 24.0
-GAP_SEC_ROLE = 12.0
-GAP_META_BUL = 8.0  # halved — matches Keztrip meta → first bullet
+GAP_META_SEC = 16.0
+GAP_SEC_ROLE = 10.0
+GAP_META_BUL = 6.0  # halved — matches Keztrip meta → first bullet
 GAP_BUL_ITEM = 0.0
-GAP_SEC_BLOCK = 24.0
-GAP_NEST_ROLE = 4.0
-GAP_ROLE_BUL = 10.0
+GAP_SEC_BLOCK = 10.0
+GAP_NEST_ROLE = 6.0
+GAP_ROLE_BUL = 6.0
 BULLET_TEXT_INDENT = (306.41 - X_COL) * INNER
 BULLET_GLYPH_LEFT = (300.0 - X_COL) * INNER
 BULLET_DOT = 2.5 * INNER
@@ -58,19 +58,74 @@ def _px(page_px: float) -> float:
     return page_px * INNER
 
 # Keep bottom-right bullets left of the yellow arc (page px).
-NEST_BULLET_PAD_RIGHT = 36.0
-BULLET_TAIL_PAD_RIGHT = 28.0
+NEST_BULLET_PAD_RIGHT = 52.0
+BULLET_TAIL_PAD_RIGHT = 48.0
+# Volunteer / NestJS sit in the arc notch (page y≈640–680); keep block narrower than COL_W.
+VOL_BLOCK_MAX_W = 256.0
+
+# pdf2htmlEX y* classes for schools/volunteer/NestJS overlays (not achievements fc3 block).
+_LEGACY_T_Y = (
+    r"y(?:65|67|69|6[a-f]|7[0-9a-f]|80|81|83|8[0-9a-c]|8e|8d)"
+)
+
+
+def _decompose_div_at(html_text: str, start: int) -> str:
+    """Remove one <div>...</div> subtree starting at ``start`` (points at ``<div``)."""
+    depth = 0
+    i = start
+    n = len(html_text)
+    while i < n:
+        if html_text.startswith("<div", i):
+            depth += 1
+            i = html_text.find(">", i) + 1
+            continue
+        if html_text.startswith("</div>", i):
+            depth -= 1
+            i += len("</div>")
+            if depth == 0:
+                return html_text[:start] + html_text[i:]
+            continue
+        i += 1
+    return html_text
 
 
 def strip_legacy_pdf2html_education(html_text: str) -> str:
-    """Remove leftover pdf2htmlEX education/volunteer text (replaced by HTML patch)."""
-    html_text = re.sub(
-        r'<div class="t m0 x14 hd y(?:6[b-z]|7[0-2]|8[d-e]) ff6 fs5 fc1 sc0 ls0 ws0">[^<]*</div>\s*',
-        "",
-        html_text,
-    )
-    html_text = re.sub(r'<div class="c x1 y73 w11 he"></div>\s*', "", html_text)
-    html_text = re.sub(r'<div class="c x0 y6a w10 h1d"></div>\s*', "", html_text)
+    """Remove pdf2htmlEX layers replaced by the education HTML patch (keep Work Exp .c.y4b)."""
+    legacy_t = re.compile(_LEGACY_T_Y)
+
+    def drop_c_x1(html: str) -> str:
+        needle = '<div class="c x1 '
+        idx = 0
+        while True:
+            idx = html.find(needle, idx)
+            if idx < 0:
+                return html
+            header_end = html.find(">", idx)
+            header = html[idx:header_end]
+            if re.search(r"\by4b\b", header):
+                idx = header_end + 1
+                continue
+            html = _decompose_div_at(html, idx)
+
+    html_text = drop_c_x1(html_text)
+
+    while '<div class="c x0 y6a' in html_text:
+        idx = html_text.find('<div class="c x0 y6a')
+        html_text = _decompose_div_at(html_text, idx)
+
+    needle_t = '<div class="t m0 '
+    idx = 0
+    while True:
+        idx = html_text.find(needle_t, idx)
+        if idx < 0:
+            break
+        header_end = html_text.find(">", idx)
+        header = html_text[idx:header_end]
+        if "fc3" in header or not legacy_t.search(header):
+            idx = header_end + 1
+            continue
+        html_text = _decompose_div_at(html_text, idx)
+
     return html_text
 
 
@@ -165,6 +220,11 @@ padding-right:{_px(BULLET_TAIL_PAD_RIGHT):.2f}px;box-sizing:border-box;
 #pf2 .cv-edu-bul.cv-edu-bul--nest{{
 padding-right:{_px(NEST_BULLET_PAD_RIGHT):.2f}px;
 }}
+#pf2 .cv-edu-sec--block ~ .cv-edu-role,
+#pf2 .cv-edu-sec--block ~ .cv-edu-meta,
+#pf2 .cv-edu-sec--block ~ .cv-edu-bul{{
+max-width:{_px(VOL_BLOCK_MAX_W):.2f}px;
+}}
 #pf2 .cv-edu-measure{{
 position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
 pointer-events:none;visibility:hidden;margin:0;padding:0;
@@ -244,6 +304,7 @@ def education_css_and_markup() -> tuple[str, str]:
         flow_layout_css(),
         "#pf2 .bi{z-index:0!important;}\n",
         "#pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;pointer-events:none;}\n",
+        "#pf2 .pc div.c.x1:not(.y4b){display:none!important;}\n",
     ]
 
     css = "/* cv-education-content-patch */\n" + "".join(css_chunks)

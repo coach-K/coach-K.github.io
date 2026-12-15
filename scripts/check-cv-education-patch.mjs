@@ -95,7 +95,7 @@ async function runCheck(page, viewport) {
 
       const innerRect = inner.getBoundingClientRect();
       const scale = innerRect.width / 612;
-      const bulletRightPage = 598.58;
+      const bulletRightPage = 568;
 
       const flowOuterRect = flowOuter.getBoundingClientRect();
       const colLeft = flowOuterRect.left;

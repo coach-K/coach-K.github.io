@@ -50,6 +50,7 @@ async function main() {
   await desktop.waitForTimeout(400);
   await desktop.locator(".page-1 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page1-crop-1440.png") });
   await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page2-crop-1440.png") });
+  await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "page2-full-1440.png") });
 
   const page2Inner = await desktop.locator(".page-2 .cv-page-inner").boundingBox();
   if (page2Inner) {

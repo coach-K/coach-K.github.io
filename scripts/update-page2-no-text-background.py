@@ -16,8 +16,16 @@ NO_TEXT_PDF = ROOT / ".tmp-mobile-cv-art/Kehinde-Ogunde-CV-no-text.pdf"
 PAGE_W = 612.0
 PAGE_H = 792.0
 
-# One band (no seam): strip baked Andela/volunteer/NestJS text; keep SCHOOLS heading in PNG above y≈312.
-GRAPHICS_PATCHES = ((286.0, 312.0, 326.0, 478.0),)
+# Strip baked text + stray rules in the patched band; keep SCHOOLS heading in PNG above y≈305.
+GRAPHICS_PATCHES = ((278.0, 305.0, 334.0, 487.0),)
+
+# pdf2htmlEX no-text pass drops BT..ET only; vector bullets/rules stay in both renders.
+# Paint these out after composite (page coords, top-origin).
+LEGACY_ERASE_RECTS = (
+    (273.0, 408.0, 30.0, 310.0),  # left-gutter bullet glyphs (volunteer / NestJS)
+    (275.0, 558.0, 276.0, 14.0),  # teal divider above legacy volunteer block
+    (275.0, 706.0, 288.0, 9.0),  # grey rule fragment above page foot / arc
+)
 
 
 def _png_size(data: bytes) -> tuple[int, int]:
@@ -59,6 +67,15 @@ def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) 
         y1 = int(round((top + height) * zoom_y))
         region = clear.crop((x0, y0, x1, y1))
         out.paste(region, (x0, y0))
+    for left, top, width, height in LEGACY_ERASE_RECTS:
+        x0 = int(round(left * zoom_x))
+        y0 = int(round(top * zoom_y))
+        x1 = int(round((left + width) * zoom_x))
+        y1 = int(round((top + height) * zoom_y))
+        from PIL import ImageDraw
+
+        ImageDraw.Draw(out).rectangle((x0, y0, x1, y1), fill=(255, 255, 255))
+
     buf = BytesIO()
     out.save(buf, format="PNG", optimize=True)
     return buf.getvalue()
@@ -70,11 +87,14 @@ def main() -> None:
     subprocess.check_call([sys.executable, str(NO_TEXT_SCRIPT)], cwd=ROOT)
 
     html = EMBED.read_text(encoding="utf-8")
-    m = re.search(r'(<img class="bi[^"]*"[^>]*src=")data:image/png;base64,([^"]+)(")', html)
+    m = re.search(
+        r'<img\b[^>]*\bclass="bi[^"]*"[^>]*\bsrc="data:image/png;base64,([^"]+)"',
+        html,
+    )
     if not m:
         sys.exit("embed-page2: missing .bi base64 image")
 
-    old_png = base64.b64decode(m.group(2))
+    old_png = base64.b64decode(m.group(1))
     tw, th = _png_size(old_png)
     zoom_x, zoom_y = tw / PAGE_W, th / PAGE_H
 
@@ -83,7 +103,7 @@ def main() -> None:
     out_png = _composite(full_png, clear_png, zoom_x, zoom_y)
 
     b64 = base64.b64encode(out_png).decode("ascii")
-    html = html[: m.start(2)] + b64 + html[m.end(2) :]
+    html = html[: m.start(1)] + b64 + html[m.end(1) :]
     EMBED.write_text(html, encoding="utf-8")
     print(f"Composited page-2 .bi ({tw}x{th}), {len(GRAPHICS_PATCHES)} graphics-only patches")
 
