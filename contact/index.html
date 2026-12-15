@@ -14,39 +14,102 @@
   </head>
   <body class="contact-page">
     <a class="skip" href="#contact-form">Skip to form</a>
-    <header class="site-bar">
-      <a href="../">Home</a>
-      <span>Contact</span>
-      <a href="../assets/Kehinde-Ogunde-CV.pdf" download="Kehinde-Ogunde-CV.pdf">Download CV (PDF)</a>
+    <header class="site-chrome">
+      <a class="site-chrome-link" href="../">Home</a>
+      <span class="site-chrome-link site-chrome-link--active" aria-current="page">Contact</span>
+      <a class="site-chrome-link" href="../assets/Kehinde-Ogunde-CV.pdf" download="Kehinde-Ogunde-CV.pdf">Download CV (PDF)</a>
     </header>
 
     <main class="contact-main">
       <div class="contact-card" aria-labelledby="contact-title">
         <h1 id="contact-title">Contact Kehinde</h1>
-        <p class="lede">Send a message and it will be delivered to my inbox. Fields marked below are required.</p>
-        <form id="contact-form" class="contact-form" action="https://formsubmit.co/kehindeogundeca23@gmail.com" method="POST">
-          <input type="hidden" name="_subject" value="New message from kehindeogunde.com">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off">
-          <input type="hidden" name="_next" value="https://kehindeogunde.com/contact/?sent=1">
+        <p class="lede">Send a message and it will be delivered to my inbox.</p>
+        <p id="contact-status" class="contact-status" role="status" aria-live="polite" hidden></p>
+        <form id="contact-form" class="contact-form" novalidate>
+          <input
+            type="text"
+            name="company"
+            id="contact-company"
+            class="hp-field"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+          >
           <label>
             Name
-            <input type="text" name="name" required autocomplete="name">
+            <input type="text" name="name" id="contact-name" required autocomplete="name">
           </label>
           <label>
             Email
-            <input type="email" name="email" required autocomplete="email">
+            <input type="email" name="email" id="contact-email" required autocomplete="email">
           </label>
           <label>
             Message
-            <textarea name="message" required></textarea>
+            <textarea name="message" id="contact-message" required></textarea>
           </label>
-          <button type="submit">Send message</button>
+          <button type="submit" id="contact-submit">Send message</button>
         </form>
-        <p class="form-note">Delivered via FormSubmit (no backend on GitHub Pages). The first submission triggers a one-time activation email to kehindeogundeca23@gmail.com — click the link in that email to enable delivery.</p>
       </div>
     </main>
 
+    <script>
+      const CONTACT_ENDPOINT = "https://kehindeogunde-contact.pages.dev/api/contact";
+
+      (function () {
+        const form = document.getElementById("contact-form");
+        const statusEl = document.getElementById("contact-status");
+        const submitBtn = document.getElementById("contact-submit");
+        if (!form || !statusEl || !submitBtn) return;
+
+        function setStatus(kind, message) {
+          statusEl.hidden = false;
+          statusEl.className = "contact-status contact-status--" + kind;
+          statusEl.textContent = message;
+        }
+
+        function clearStatus() {
+          statusEl.hidden = true;
+          statusEl.textContent = "";
+          statusEl.className = "contact-status";
+        }
+
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+          clearStatus();
+
+          if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+          }
+
+          const name = /** @type {HTMLInputElement} */ (document.getElementById("contact-name")).value.trim();
+          const email = /** @type {HTMLInputElement} */ (document.getElementById("contact-email")).value.trim();
+          const message = /** @type {HTMLTextAreaElement} */ (document.getElementById("contact-message")).value.trim();
+          const company = /** @type {HTMLInputElement} */ (document.getElementById("contact-company")).value;
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending…";
+
+          try {
+            const res = await fetch(CONTACT_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ name, email, message, company }),
+            });
+            if (!res.ok) {
+              throw new Error("request failed");
+            }
+            form.reset();
+            setStatus("success", "Thanks, your message has been sent.");
+          } catch {
+            setStatus("error", "Something went wrong. Please try again in a moment.");
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send message";
+          }
+        });
+      })();
+    </script>
     <script data-goatcounter="https://kehindeogunde.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   </body>
 </html>

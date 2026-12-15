@@ -112,6 +112,15 @@ def main() -> None:
         body = inject_hits(body, page_no)
         (OUT / f"embed-page{page_no}.html").write_text(body + "\n", encoding="utf-8")
 
+    import importlib.util
+
+    patch_path = Path(__file__).resolve().parent / "cv-education-content-patch.py"
+    spec = importlib.util.spec_from_file_location("cv_education_content_patch", patch_path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    mod.apply_all()
+
     for name in (
         "compatibility.min.js",
         "pdf2htmlEX.min.js",
