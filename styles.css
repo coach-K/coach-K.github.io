@@ -233,7 +233,7 @@ img {
 
 .cv-role-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 500;
   line-height: 21.6px;
   letter-spacing: 0.02em;
@@ -301,7 +301,7 @@ img {
   top: 31px;
   left: 0;
   width: var(--cv-side-prose-w);
-  max-height: 223px;
+  max-height: 218px;
   overflow: hidden;
 }
 
@@ -311,16 +311,17 @@ img {
   left: 0;
   width: 100%;
   margin: 0;
-  z-index: 2;
-  padding-bottom: 2px;
+  z-index: 3;
+  padding-bottom: 6px;
   background: var(--cv-teal);
 }
 
 .cv-p1-skills {
   position: absolute;
-  top: 291.5px;
+  top: 296px;
   left: 0;
   width: var(--cv-side-prose-w);
+  z-index: 2;
 }
 
 .cv-side-prose {
