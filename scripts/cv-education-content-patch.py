@@ -26,7 +26,7 @@ X_COL = 294.19
 # Right-column text ends before the yellow arc (PDF page 2, top-origin).
 BULLET_TEXT_RIGHT = 568.0
 COL_W = BULLET_TEXT_RIGHT - X_COL
-FLOW_TOP = 306.0
+FLOW_TOP = 294.0
 # Reserve painted area (page px) so scaled inner + element screenshots stay visible.
 FLOW_BOX_H = 452.0
 
@@ -38,12 +38,12 @@ FS_SEC = 60.197997
 FS_ROLE = 52.662664
 FS_META = 45.155553
 FS_BUL = 37.619998
-LH_BUL = 12.0 * INNER
+LH_BUL = 11.75 * INNER
 
 # Vertical rhythm in page px (pre-transform); multiplied inside inner.
 GAP_ROLE_META = 7.0
-GAP_META_SEC = 16.0
-GAP_SEC_ROLE = 10.0
+GAP_META_SEC = 14.0
+GAP_SEC_ROLE = 6.0
 GAP_META_BUL = 6.0  # halved — matches Keztrip meta → first bullet
 GAP_BUL_ITEM = 0.0
 GAP_SEC_BLOCK = 10.0
@@ -278,6 +278,7 @@ def education_css_and_markup() -> tuple[str, str]:
 
     flow = f"""
 <div class="cv-edu-flow"><div class="cv-edu-flow-inner">
+<p class="cv-edu-sec">{_esc("SCHOOLS ATTENDED")}</p>
 <p class="cv-edu-role">{_esc("MOSHOOD ABIOLA POLYTECHNIC")}</p>
 <p class="cv-edu-meta">{_esc("Computer Science | 2011 - 2013")}</p>
 <p class="cv-edu-sec">{_esc("INSTITUTIONS AND FELLOWSHIP")}</p>

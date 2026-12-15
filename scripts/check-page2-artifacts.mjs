@@ -68,6 +68,20 @@ async function runViewport(page, width, height, label) {
       errors.push(`legacy volunteer/schools .t spans: ${legacyT.length}`);
     }
 
+    const requiredSecs = [
+      "SCHOOLS ATTENDED",
+      "INSTITUTIONS AND FELLOWSHIP",
+      "VOLUNTEER & OPEN SOURCE",
+    ];
+    const secTexts = [...flow.querySelectorAll(":scope > .cv-edu-sec")].map((el) =>
+      (el.textContent || "").trim(),
+    );
+    for (const label of requiredSecs) {
+      if (!secTexts.includes(label)) {
+        errors.push(`missing HTML section heading: ${label}`);
+      }
+    }
+
     const patchEls = [
       ...flow.querySelectorAll(".cv-edu-bul li, .cv-edu-role, .cv-edu-meta, .cv-edu-sec"),
     ];

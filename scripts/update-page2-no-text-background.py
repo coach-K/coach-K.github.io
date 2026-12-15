@@ -60,6 +60,7 @@ def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) 
     clear = Image.open(BytesIO(clear_png)).convert("RGB")
     if full.size != clear.size:
         clear = clear.resize(full.size, Image.Resampling.LANCZOS)
+    arc_reference = full.copy()
     out = full.copy()
     for left, top, width, height in GRAPHICS_PATCHES:
         x0 = int(round(left * zoom_x))
@@ -68,8 +69,10 @@ def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) 
         y1 = int(round((top + height) * zoom_y))
         region = clear.crop((x0, y0, x1, y1))
         out.paste(region, (x0, y0))
-    yellow = color_key_right_band(out, zoom_x, zoom_y)
-    violations = band_pixel_violations(out, zoom_x, zoom_y, yellow)
+    yellow = color_key_right_band(out, zoom_x, zoom_y, reference_img=arc_reference)
+    violations = band_pixel_violations(
+        out, zoom_x, zoom_y, yellow, reference_img=arc_reference
+    )
     if violations:
         raise SystemExit(
             "page-2 band color-key left disallowed pixels:\n  " + "\n  ".join(violations)
