@@ -27,7 +27,6 @@
     <link rel="icon" href="assets/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <script type="application/ld+json">
       {
@@ -47,23 +46,15 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-bar">
-      <span>Kehinde Ogunde</span>
-      <a href="contact/">Contact</a>
-      <a href="assets/Kehinde-Ogunde-CV.pdf" download="Kehinde-Ogunde-CV.pdf">Download CV (PDF)</a>
+    <header class="site-chrome">
+      <a class="site-chrome-link" href="contact/">Contact</a>
+      <a class="site-chrome-link" href="assets/Kehinde-Ogunde-CV.pdf" download="Kehinde-Ogunde-CV.pdf">Download CV (PDF)</a>
     </header>
 
     <main id="main" class="cv-stage">
       <!-- Page 1 -->
       <article class="cv-page page-1" aria-label="CV page 1">
-        <svg class="cv-deco cv-desktop-only" viewBox="0 0 612 792" preserveAspectRatio="none" aria-hidden="true">
-          <path class="cv-teal-col" d="M140.52 6.02C129.75 2.39 117.5.01 105.48.01 93.46.01 81.89 2.05 71.24 5.68c-.23.11-.45.11-.68.23C30.53 20.42 1.05 58.75.48 104.6V792h210.12V104.98C209.55 58.52 181 20.2 140.52 6.02z"/>
-          <circle class="cv-yellow" cx="68" cy="141" r="112"/>
-          <circle class="cv-lime" cx="118" cy="98" r="78"/>
-          <rect class="cv-yellow" x="82" y="42" width="108" height="108" rx="2"/>
-          <circle class="cv-yellow" fill="none" stroke="#fadd34" stroke-width="12" cx="520" cy="620" r="50"/>
-          <circle class="cv-yellow" fill="none" stroke="#fadd34" stroke-width="9" cx="548" cy="652" r="34"/>
-        </svg>
+        <img class="cv-deco cv-desktop-only" src="assets/cv-page1-deco.svg" width="612" height="792" alt="" decoding="async">
 
         <div class="cv-content">
           <figure class="cv-portrait">
@@ -85,13 +76,13 @@
             </section>
             <section class="cv-block cv-block-skills cv-panel cv-panel--teal">
               <h2 class="cv-heading-white">Skills and Expertise</h2>
-              <p class="cv-skills">Programming Languages: Java, Kotlin, Swift, JavaScript, TypeScript<br>
-                Frameworks: React, NestJS, Node.js, Express, Spring Boot.<br>
-                Mobile Development: Android (Java, Kotlin), iOS (Swift). React Native<br>
-                Web Development: React, Vite.<br>
-                Databases: MySQL, Postgres, MongoDB, Redis, RabbitMQ.<br>
-                Tools: Git, Jira, Asana, Notion, Cloudflare.<br>
-                AI Technologies: Cursor, Claude, ChatGPT, Gemini, Grok.</p>
+              <p class="cv-skills"><strong>Programming Languages:</strong> Java, Kotlin, Swift, JavaScript, TypeScript<br>
+                <strong>Frameworks:</strong> React, NestJS, Node.js, Express, Spring Boot.<br>
+                <strong>Mobile Development:</strong> Android (Java, Kotlin), iOS (Swift). React Native<br>
+                <strong>Web Development:</strong> React, Vite.<br>
+                <strong>Databases:</strong> MySQL, Postgres, MongoDB, Redis, RabbitMQ.<br>
+                <strong>Tools:</strong> Git, Jira, Asana, Notion, Cloudflare.<br>
+                <strong>AI Technologies:</strong> Cursor, Claude, ChatGPT, Gemini, Grok.</p>
             </section>
           </aside>
 
@@ -135,13 +126,7 @@
 
       <!-- Page 2 -->
       <article class="cv-page page-2" aria-label="CV page 2">
-        <svg class="cv-deco cv-desktop-only" viewBox="0 0 612 792" preserveAspectRatio="none" aria-hidden="true">
-          <path class="cv-teal-col" d="M140.52 6.02C129.75 2.39 117.5.01 105.48.01 93.46.01 81.89 2.05 71.24 5.68c-.23.11-.45.11-.68.23C30.53 20.42 1.05 58.75.48 104.6V792h210.12V104.98C209.55 58.52 181 20.2 140.52 6.02z"/>
-          <circle class="cv-yellow" cx="-20" cy="200" r="130"/>
-          <circle class="cv-lime" cx="55" cy="250" r="95" opacity="0.92"/>
-          <circle class="cv-yellow" fill="none" stroke="#fadd34" stroke-width="12" cx="518" cy="708" r="46"/>
-          <circle class="cv-yellow" fill="none" stroke="#fadd34" stroke-width="8" cx="548" cy="736" r="30"/>
-        </svg>
+        <img class="cv-deco cv-desktop-only" src="assets/cv-page2-deco.svg" width="612" height="792" alt="" decoding="async">
 
         <div class="cv-content">
           <aside class="cv-sidebar" aria-label="Achievements and contact">
@@ -153,7 +138,7 @@
                 <li>Multi Award winner of hackathons for innovative solutions.</li>
               </ul>
             </section>
-            <section class="cv-block cv-panel cv-panel--teal">
+            <section class="cv-block cv-block-interests cv-panel cv-panel--teal">
               <h2 class="cv-heading-white">Interests</h2>
               <ul class="cv-interests">
                 <li>Tech</li>
@@ -162,7 +147,7 @@
                 <li>Bible Studies</li>
               </ul>
             </section>
-            <section class="cv-block cv-panel cv-panel--teal">
+            <section class="cv-block cv-block-contact cv-panel cv-panel--teal">
               <h2 class="cv-heading-white">Contact Me At:</h2>
               <ul class="cv-contact-list">
                 <li>Email: <a href="mailto:kehindeogundeca23@gmail.com">kehindeogundeca23@gmail.com</a></li>
