@@ -75,111 +75,140 @@
       </article>
       </div>
 
-      <!-- Mobile: accessible single-column summary (same copy as PDF) -->
+      <!-- Mobile: single-column CV (layout only; desktop uses pdf2htmlEX above) -->
       <div class="cv-mobile-pages cv-mobile-only">
-      <article class="cv-mobile-page page-1" aria-label="CV page 1">
-        <figure class="cv-mobile-portrait">
-          <img src="assets/headshot.jpg" width="400" height="400" alt="Kehinde Ogunde" fetchpriority="high" decoding="async">
-        </figure>
-        <h1 class="cv-mobile-name">Kehinde Ogunde</h1>
-        <p class="cv-mobile-tagline">Software Engineer</p>
+      <article class="cv-mobile-doc" aria-label="Kehinde Ogunde CV">
+        <header class="cv-mobile-hero">
+          <div class="cv-mobile-hero-deco" aria-hidden="true">
+            <span class="cv-mobile-blob cv-mobile-blob--yellow"></span>
+            <span class="cv-mobile-blob cv-mobile-blob--lime"></span>
+            <svg class="cv-mobile-arch" viewBox="0 0 180 100" role="presentation">
+              <path d="M 22 78 A 68 68 0 0 1 158 78" fill="none" stroke="#ec5136" stroke-width="14" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <figure class="cv-mobile-hero-photo">
+            <img src="assets/headshot.jpg" width="400" height="400" alt="Kehinde Ogunde" fetchpriority="high" decoding="async">
+          </figure>
+          <h1 class="cv-mobile-name">Kehinde Ogunde</h1>
+          <p class="cv-mobile-tagline">Software Engineer</p>
+        </header>
 
-        <section class="cv-mobile-section">
-          <h2 class="cv-mobile-h">Work Experience</h2>
-          <h3 class="cv-mobile-sub">Lead Software Engineer (Remote)</h3>
-          <p class="cv-mobile-meta">Homie, Salt Lake City, USA | 2016 – 2020</p>
-          <ul>
-            <li>Pioneered the end-to-end development of the Homie app, establishing a dynamic real estate platform connecting buyers and sellers.</li>
-            <li>Create seamless user interfaces, advanced search capabilities, and interactive map features.</li>
-            <li>Recognized by SiliconSlopes for outstanding contributions to the Homie app.</li>
-            <li>Awarded winner in a hackathon, showcasing superior coding and problem-solving skills.</li>
-          </ul>
-          <h3 class="cv-mobile-sub">Senior Software Engineer</h3>
-          <p class="cv-mobile-meta">Incentive Games | 2021 – 2023</p>
-          <ul>
-            <li>Contributed to Incentive Games' projects, including the Sportsbook and Flight-Man a real-time multiplayer web game focusing on backend and frontend development.</li>
-            <li>Utilized React, Javascript, Java, MySQL, RabbitMQ, and Linux.</li>
-            <li>Collaborated with cross-functional teams to deliver high-quality experiences.</li>
-            <li>Exhibited strong problem-solving skills and adaptability in fast-paced development environments.</li>
-          </ul>
-          <h3 class="cv-mobile-sub">Senior Software Engineer</h3>
-          <p class="cv-mobile-meta">MBL HighTech | 2024 – 2026</p>
-          <ul>
-            <li>Collaborated on the development of Teamforce (CRM, Clientzone, PWA, Affiliate etc), WhatsApp Solution, Telegram Solution focusing on backend and frontend development.</li>
-            <li>Utilized React, NestJS, TypeScript, JavaScript, NodeJS, Express, Postgres, Git and Asana.</li>
-            <li>Contributed to cutting-edge technologies in full-stack development.</li>
-          </ul>
+        <section class="cv-mobile-panel cv-mobile-panel--cap" aria-labelledby="mobile-exec">
+          <div class="cv-mobile-panel-deco" aria-hidden="true">
+            <span class="cv-mobile-blob cv-mobile-blob--yellow cv-mobile-blob--edge-l"></span>
+            <span class="cv-mobile-blob cv-mobile-blob--lime cv-mobile-blob--edge-r"></span>
+          </div>
+          <div class="cv-mobile-panel-inner">
+            <h2 class="cv-mobile-panel-h" id="mobile-exec">Executive Summary</h2>
+            <p class="cv-mobile-panel-prose cv-mobile-panel-prose--center">Passionate and results-driven software engineer with a proven track record of crafting innovative solutions and delivering high-impact projects. Proficient in a wide range of programming languages, frameworks, and technologies, with a keen interest in backend and frontend development, full-stack and mobile app creation, and AI-driven solutions. Awarded winner of hackathons, contributing to open-source initiatives, and leading projects that demonstrate a blend of technical expertise and creative problem-solving.</p>
+            <h2 class="cv-mobile-panel-h">Skills and Expertise</h2>
+            <p class="cv-mobile-panel-prose cv-mobile-panel-skills"><strong>Programming Languages:</strong> Java, Kotlin, Swift, JavaScript, TypeScript<br>
+              <strong>Frameworks:</strong> React, NestJS, Node.js, Express, Spring Boot.<br>
+              <strong>Mobile Development:</strong> Android (Java, Kotlin), iOS (Swift). React Native<br>
+              <strong>Web Development:</strong> React, Vite.<br>
+              <strong>Databases:</strong> MySQL, Postgres, MongoDB, Redis, RabbitMQ.<br>
+              <strong>Tools:</strong> Git, Jira, Asana, Notion, Cloudflare.<br>
+              <strong>AI Technologies:</strong> Cursor, Claude, ChatGPT, Gemini, Grok.</p>
+          </div>
         </section>
 
-        <section class="cv-mobile-teal">
-          <h2 class="cv-mobile-h cv-mobile-h--white">Executive Summary</h2>
-          <p>Passionate and results-driven software engineer with a proven track record of crafting innovative solutions and delivering high-impact projects. Proficient in a wide range of programming languages, frameworks, and technologies, with a keen interest in backend and frontend development, full-stack and mobile app creation, and AI-driven solutions. Awarded winner of hackathons, contributing to open-source initiatives, and leading projects that demonstrate a blend of technical expertise and creative problem-solving.</p>
-          <h2 class="cv-mobile-h cv-mobile-h--white">Skills and Expertise</h2>
-          <p><strong>Programming Languages:</strong> Java, Kotlin, Swift, JavaScript, TypeScript<br>
-            <strong>Frameworks:</strong> React, NestJS, Node.js, Express, Spring Boot.<br>
-            <strong>Mobile Development:</strong> Android (Java, Kotlin), iOS (Swift). React Native<br>
-            <strong>Web Development:</strong> React, Vite.<br>
-            <strong>Databases:</strong> MySQL, Postgres, MongoDB, Redis, RabbitMQ.<br>
-            <strong>Tools:</strong> Git, Jira, Asana, Notion, Cloudflare.<br>
-            <strong>AI Technologies:</strong> Cursor, Claude, ChatGPT, Gemini, Grok.</p>
-        </section>
-      </article>
+        <section class="cv-mobile-main" aria-labelledby="mobile-work">
+          <h2 class="cv-mobile-h" id="mobile-work">Work Experience</h2>
+          <div class="cv-mobile-job">
+            <h3 class="cv-mobile-sub">Lead Software Engineer (Remote)</h3>
+            <p class="cv-mobile-meta">Homie, Salt Lake City, USA | 2016 – 2020</p>
+            <ul class="cv-mobile-body">
+              <li>Pioneered the end-to-end development of the Homie app, establishing a dynamic real estate platform connecting buyers and sellers.</li>
+              <li>Create seamless user interfaces, advanced search capabilities, and interactive map features.</li>
+              <li>Recognized by SiliconSlopes for outstanding contributions to the Homie app.</li>
+              <li>Awarded winner in a hackathon, showcasing superior coding and problem-solving skills.</li>
+            </ul>
+          </div>
+          <div class="cv-mobile-job">
+            <h3 class="cv-mobile-sub">Senior Software Engineer</h3>
+            <p class="cv-mobile-meta">Incentive Games | 2021 – 2023</p>
+            <ul class="cv-mobile-body">
+              <li>Contributed to Incentive Games' projects, including the Sportsbook and Flight-Man a real-time multiplayer web game focusing on backend and frontend development.</li>
+              <li>Utilized React, Javascript, Java, MySQL, RabbitMQ, and Linux.</li>
+              <li>Collaborated with cross-functional teams to deliver high-quality experiences.</li>
+              <li>Exhibited strong problem-solving skills and adaptability in fast-paced development environments.</li>
+            </ul>
+          </div>
+          <div class="cv-mobile-job">
+            <h3 class="cv-mobile-sub">Senior Software Engineer</h3>
+            <p class="cv-mobile-meta">MBL HighTech | 2024 – 2026</p>
+            <ul class="cv-mobile-body">
+              <li>Collaborated on the development of Teamforce (CRM, Clientzone, PWA, Affiliate etc), WhatsApp Solution, Telegram Solution focusing on backend and frontend development.</li>
+              <li>Utilized React, NestJS, TypeScript, JavaScript, NodeJS, Express, Postgres, Git and Asana.</li>
+              <li>Contributed to cutting-edge technologies in full-stack development.</li>
+            </ul>
+          </div>
+          <div class="cv-mobile-job">
+            <h3 class="cv-mobile-sub">Senior Software Engineer</h3>
+            <p class="cv-mobile-meta">Keztrip | 2025 – Current</p>
+            <ul class="cv-mobile-body">
+              <li>Collaborated on the development of Keztrip (Admin, Clientzone, Business), Telegram Solution focusing on backend and frontend development.</li>
+              <li>Utilized React, NestJS, TypeScript, JavaScript, NodeJS, Postgres, Git and Notion etc.</li>
+              <li><a href="https://keztrip.com/">Keztrip</a> Is an Uber for Buses, based in Abuja, Nigeria, riders reserve a seat on a scheduled route, pay, and follow the bus on the map.</li>
+            </ul>
+          </div>
 
-      <article class="cv-mobile-page page-2" aria-label="CV page 2">
-        <section class="cv-mobile-teal">
-          <h2 class="cv-mobile-h cv-mobile-h--white">Achievements</h2>
-          <ul>
-            <li>Top 0.1% Software Engineer at Andela.</li>
-            <li>Listed as <a href="https://stackify.com/great-java-developer-skills/">Stackify.com</a> and <a href="https://medium.com/@DZoneInc/the-future-of-java-f770e0c3dc92">DZone.com</a> top Java leader globally.</li>
-            <li>Multi Award winner of hackathons for innovative solutions.</li>
-          </ul>
-          <h2 class="cv-mobile-h cv-mobile-h--white">Interests</h2>
-          <ul class="cv-mobile-interests">
-            <li>Tech</li>
-            <li>Coding</li>
-            <li>Continuous Learning</li>
-            <li>Bible Studies</li>
-          </ul>
-          <h2 class="cv-mobile-h cv-mobile-h--white">Contact Me At:</h2>
-          <ul class="cv-mobile-contact">
-            <li>Email: <a href="mailto:kehindeogundeca23@gmail.com">kehindeogundeca23@gmail.com</a></li>
-            <li>Phone: <a href="tel:+2348117298446">+234 811 729 8446</a>, <a href="tel:+2347061169166">+234 706 116 9166</a></li>
-            <li>Website: <a href="https://kehindeogunde.com/">https://kehindeogunde.com</a></li>
-            <li>GitHub: <a href="https://github.com/coach-k">github.com/coach-k</a></li>
-            <li>Stack Overflow: <a href="https://stackoverflow.com/users/5438811/ogunde-kehinde">stackoverflow.com/users/5438811/ogunde-kehinde</a></li>
-          </ul>
-        </section>
-
-        <section class="cv-mobile-section">
-          <h2 class="cv-mobile-h">Work Experience</h2>
-          <h3 class="cv-mobile-sub">Senior Software Engineer</h3>
-          <p class="cv-mobile-meta">Keztrip | 2025 – Current</p>
-          <ul>
-            <li>Collaborated on the development of Keztrip (Admin, Clientzone, Business), Telegram Solution focusing on backend and frontend development.</li>
-            <li>Utilized React, NestJS, TypeScript, JavaScript, NodeJS, Postgres, Git and Notion etc.</li>
-            <li><a href="https://keztrip.com/">Keztrip</a> Is an Uber for Buses, based in Abuja, Nigeria, riders reserve a seat on a scheduled route, pay, and follow the bus on the map.</li>
-          </ul>
           <h2 class="cv-mobile-h">Schools Attended</h2>
           <p class="cv-mobile-meta">Andela | 2015 – 2020</p>
           <h3 class="cv-mobile-sub">Software Engineering</h3>
-          <ul>
+          <ul class="cv-mobile-body">
             <li>Spearheaded the development of iReaction, a Java library for enhancing document management efficiency.</li>
             <li>Listed on <a href="https://stackify.com/great-java-developer-skills/">Stackify.com</a> and <a href="https://medium.com/@DZoneInc/the-future-of-java-f770e0c3dc92">DZone.com</a> as top Java leader globally.</li>
             <li>Awarded winner in hackathon, highlighting exceptional problem-solving skills and innovation.</li>
             <li>Top 0.1% of software engineer at Andela, delivering cutting-edge solutions and mentorship.</li>
           </ul>
+
           <h2 class="cv-mobile-h">Volunteer &amp; Open Source</h2>
-          <h3 class="cv-mobile-sub">(Volunteer) Program Manager &amp; Leader</h3>
-          <p class="cv-mobile-meta">The Salvation Army Division, San Diego, USA | 2023</p>
-          <ul>
-            <li>Inspired and educated kids aged 7–16 about faith, while facilitating diverse camping activities.</li>
-            <li>Organized and led activities such as campfires, archery, swimming, axe-throwing, and musical performances.</li>
-            <li>Fostered teamwork, creativity, and leadership skills.</li>
-          </ul>
-          <h3 class="cv-mobile-sub">(Open Source) NestJS</h3>
-          <ul>
-            <li><a href="https://github.com/nestjs/docs.nestjs.com/pull/3615">File upload: memory buffering vs disk storage and file size limits for Multer</a> (merged by NestJS creator Kamil Myśliwiec)</li>
-          </ul>
+          <div class="cv-mobile-job">
+            <h3 class="cv-mobile-sub">(Volunteer) Program Manager &amp; Leader</h3>
+            <p class="cv-mobile-meta">The Salvation Army Division, San Diego, USA | 2023</p>
+            <ul class="cv-mobile-body">
+              <li>Inspired and educated kids aged 7–16 about faith, while facilitating diverse camping activities.</li>
+              <li>Organized and led activities such as campfires, archery, swimming, axe-throwing, and musical performances.</li>
+              <li>Fostered teamwork, creativity, and leadership skills.</li>
+            </ul>
+          </div>
+          <div class="cv-mobile-job">
+            <h3 class="cv-mobile-sub">(Open Source) NestJS</h3>
+            <ul class="cv-mobile-body">
+              <li><a href="https://github.com/nestjs/docs.nestjs.com/pull/3615">File upload: memory buffering vs disk storage and file size limits for Multer</a> (merged by NestJS creator Kamil Myśliwiec)</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="cv-mobile-panel cv-mobile-panel--cap cv-mobile-panel--tail" aria-labelledby="mobile-ach">
+          <div class="cv-mobile-panel-deco" aria-hidden="true">
+            <span class="cv-mobile-blob cv-mobile-blob--yellow cv-mobile-blob--edge-r"></span>
+            <span class="cv-mobile-blob cv-mobile-blob--lime cv-mobile-blob--edge-l"></span>
+          </div>
+          <div class="cv-mobile-panel-inner">
+            <h2 class="cv-mobile-panel-h" id="mobile-ach">Achievements</h2>
+            <ul class="cv-mobile-panel-list">
+              <li>Top 0.1% Software Engineer at Andela.</li>
+              <li>Listed as <a href="https://stackify.com/great-java-developer-skills/">Stackify.com</a> and <a href="https://medium.com/@DZoneInc/the-future-of-java-f770e0c3dc92">DZone.com</a> top Java leader globally.</li>
+              <li>Multi Award winner of hackathons for innovative solutions.</li>
+            </ul>
+            <h2 class="cv-mobile-panel-h">Interests</h2>
+            <ul class="cv-mobile-panel-lines">
+              <li>Tech</li>
+              <li>Coding</li>
+              <li>Continuous Learning</li>
+              <li>Bible Studies</li>
+            </ul>
+            <h2 class="cv-mobile-panel-h">Contact Me At:</h2>
+            <ul class="cv-mobile-panel-list cv-mobile-panel-contact">
+              <li>Email: <a href="mailto:kehindeogundeca23@gmail.com">kehindeogundeca23@gmail.com</a></li>
+              <li>Phone: <a href="tel:+2348117298446">+234 811 729 8446</a>, <a href="tel:+2347061169166">+234 706 116 9166</a></li>
+              <li>Website: <a href="https://kehindeogunde.com/">https://kehindeogunde.com</a></li>
+              <li>GitHub: <a href="https://github.com/coach-k">github.com/coach-k</a></li>
+              <li>Stack Overflow: <a href="https://stackoverflow.com/users/5438811/ogunde-kehinde">stackoverflow.com/users/5438811/ogunde-kehinde</a></li>
+            </ul>
+          </div>
         </section>
       </article>
       </div>

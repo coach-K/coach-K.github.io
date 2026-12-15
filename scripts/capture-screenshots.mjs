@@ -61,6 +61,18 @@ async function main() {
   await mobilePage.evaluate(() => document.fonts.ready);
   await mobilePage.waitForTimeout(400);
   await mobilePage.screenshot({ path: path.join(outDir, "portfolio-mobile-390.png"), fullPage: true });
+
+  const mobile360 = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    deviceScaleFactor: 2,
+  });
+  const mobile360Page = await mobile360.newPage();
+  await mobile360Page.goto(baseUrl, { waitUntil: "networkidle" });
+  await mobile360Page.evaluate(() => document.fonts.ready);
+  await mobile360Page.waitForTimeout(400);
+  await mobile360Page.screenshot({ path: path.join(outDir, "portfolio-mobile-360.png"), fullPage: true });
+  await mobile360.close();
+
   await mobile.close();
 
   await browser.close();
