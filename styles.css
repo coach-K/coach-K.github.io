@@ -224,7 +224,6 @@ img {
     width: 100%;
     max-width: 100%;
     height: auto;
-    aspect-ratio: 786 / 654;
     margin: 0 auto;
   }
 
@@ -274,17 +273,11 @@ img {
   }
 
   .cv-mobile-hero + .cv-mobile-panel .cv-mobile-panel-cap {
-    aspect-ratio: 786 / 360;
-    margin-top: calc(-6px * (100vw / 390));
-    max-width: 100%;
-  }
-
-  .cv-mobile-panel--tail .cv-mobile-panel-cap {
-    aspect-ratio: 786 / 210;
+    margin-top: -0.65rem;
   }
 
   .cv-mobile-panel-inner {
-    margin-top: -1px;
+    margin-top: 0;
     padding: 0.35rem 1.25rem 1.25rem;
     background: var(--cv-teal);
   }

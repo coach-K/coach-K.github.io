@@ -7,13 +7,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PDF = ROOT / "assets/Kehinde-Ogunde-CV.pdf"
+PDF = ROOT / ".tmp-mobile-cv-art/Kehinde-Ogunde-CV-no-text.pdf"
+SRC_PDF = ROOT / "assets/Kehinde-Ogunde-CV.pdf"
 RENDER_DPI = 216
-HERO_BOX_PT = (0, 0, 262, 218)
+HERO_BOX_PT = (0, 0, 262, 206)
 
 
 def pt_to_px() -> float:
     return RENDER_DPI / 72.0
+
+
+def pdf_path() -> Path:
+    if not PDF.is_file():
+        subprocess.check_call([sys.executable, str(ROOT / "scripts/build-no-text-cv-pdf.py")], cwd=ROOT)
+    return PDF if PDF.is_file() else SRC_PDF
 
 
 def pdf_hero_crop() -> "Image.Image":
@@ -39,7 +46,7 @@ def pdf_hero_crop() -> "Image.Image":
                 "-singlefile",
                 "-r",
                 str(RENDER_DPI),
-                str(PDF),
+                str(pdf_path()),
                 str(base),
             ],
             cwd=ROOT,

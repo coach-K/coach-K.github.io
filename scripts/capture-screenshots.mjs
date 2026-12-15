@@ -64,6 +64,56 @@ async function main() {
   await mobilePage.locator(".cv-mobile-hero-art").screenshot({ path: heroSitePath });
   await mobilePage.screenshot({ path: path.join(outDir, "portfolio-mobile-390.png"), fullPage: true });
 
+  const topClip390 = await mobilePage.evaluate(() => {
+    const prose = document.querySelector(".cv-mobile-panel-prose--center");
+    if (!prose) return null;
+    const lh = parseFloat(getComputedStyle(prose).lineHeight) || 24;
+    const end = prose.getBoundingClientRect().top + lh * 3;
+    return { x: 0, y: 0, width: document.documentElement.clientWidth, height: Math.ceil(end) };
+  });
+  if (topClip390) {
+    await mobilePage.screenshot({ path: path.join(outDir, "mobile-top-390.png"), clip: topClip390 });
+  }
+
+  const page2Region = await mobilePage.evaluate(() => {
+    const headings = [...document.querySelectorAll(".cv-mobile-h")];
+    const vol = headings.find((h) => /volunteer/i.test(h.textContent || ""));
+    const achPanel = document.querySelector(".cv-mobile-panel--tail");
+    if (!vol || !achPanel) return null;
+    const dpr = window.devicePixelRatio || 1;
+    const top = vol.getBoundingClientRect().top + window.scrollY - 4;
+    const bottom = achPanel.getBoundingClientRect().bottom + window.scrollY + 8;
+    const height = bottom - top;
+    if (height < 80) return null;
+    return {
+      top,
+      height,
+      width: document.documentElement.clientWidth,
+      dpr,
+    };
+  });
+  if (page2Region) {
+    const fullTmp = path.join(outDir, "_mobile-full-390-tmp.png");
+    await mobilePage.screenshot({ path: fullTmp, fullPage: true });
+    const { spawnSync } = await import("child_process");
+    const crop = spawnSync(
+      "python3",
+      [
+        path.join(__dirname, "crop-screenshot.py"),
+        fullTmp,
+        path.join(outDir, "mobile-page2-cap-390.png"),
+        "0",
+        String(Math.floor(page2Region.top * page2Region.dpr)),
+        String(Math.floor(page2Region.width * page2Region.dpr)),
+        String(Math.floor(page2Region.height * page2Region.dpr)),
+      ],
+      { stdio: "inherit", cwd: root },
+    );
+    if (crop.status !== 0) {
+      console.warn("mobile-page2-cap-390.png crop skipped");
+    }
+  }
+
   const mobile360 = await browser.newContext({
     viewport: { width: 360, height: 800 },
     deviceScaleFactor: 2,
