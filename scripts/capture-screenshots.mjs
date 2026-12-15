@@ -317,9 +317,27 @@ async function main() {
     const pg = await ctx.newPage();
     await pg.goto(baseUrl, { waitUntil: "networkidle" });
     await pg.waitForTimeout(200);
-    const overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    if (overflow) {
+    const issues = await pg.evaluate(() => {
+      const out = { overflow: false, caps: [] };
+      out.overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+      const vw = document.documentElement.clientWidth;
+      for (const panel of document.querySelectorAll("section.cv-mobile-panel")) {
+        const cap = panel.querySelector(".cv-mobile-panel-cap");
+        if (!cap) continue;
+        const capW = cap.getBoundingClientRect().width;
+        const panelW = panel.getBoundingClientRect().width;
+        if (Math.abs(capW - panelW) > 1.5 || Math.abs(capW - vw) > 1.5) {
+          out.caps.push({ capW, panelW, vw });
+        }
+      }
+      return out;
+    });
+    if (issues.overflow) {
       console.error(`FAIL: horizontal scroll at viewport ${width}px`);
+      process.exitCode = 1;
+    }
+    if (issues.caps.length) {
+      console.error(`FAIL: panel cap width mismatch at ${width}px`, issues.caps);
       process.exitCode = 1;
     }
     await ctx.close();

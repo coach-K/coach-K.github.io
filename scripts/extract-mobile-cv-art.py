@@ -19,11 +19,8 @@ CAP_TEAL_PAD_PT = 16
 # Crop boxes: (page, x0, y0, x1, y1) in PDF points; y from top of page.
 CROPS: dict[str, tuple[int, float, float, float, float]] = {
     "hero-page1.png": (1, 0, 0, 262, 206),
-    # Full page width so mobile caps span edge to edge (612pt page).
-    "panel-cap-page1.png": (1, 0, 198, 612, 312),
-    "panel-cap-page2.png": (2, 0, 0, 612, 118),
 }
-CAP_IMAGES = frozenset({"panel-cap-page1.png", "panel-cap-page2.png"})
+CAP_IMAGES = frozenset()
 PAGE_WIDTH_PT = 612.0
 
 PHOTO_CX_PT = 158.398438

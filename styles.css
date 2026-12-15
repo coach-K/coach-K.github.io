@@ -315,8 +315,9 @@ img {
     max-width: 100%;
     height: auto;
     margin: 0;
+    padding: 0;
+    line-height: 0;
     vertical-align: top;
-    object-fit: fill;
   }
 
   .cv-mobile-hero + .cv-mobile-panel .cv-mobile-panel-cap {

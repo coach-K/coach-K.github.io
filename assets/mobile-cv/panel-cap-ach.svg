@@ -1,0 +1,11 @@
+<svg class="cv-mobile-panel-cap" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 118" width="100%" height="auto" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="panel-cap-ach-clip">
+      <rect width="612" height="118"/>
+    </clipPath>
+  </defs>
+  <rect width="612" height="118" fill="#ffffff"/>
+  <path fill="#fadd34" d="M 0.00 0.00 L 0.00 117.00 L 54.00 117.00 L 54.00 0.00 Z"/>
+  <path fill="#b3d86b" d="M 55.00 0.00 L 55.00 117.00 L 171.00 117.00 L 150.00 81.00 L 129.00 55.00 L 92.00 22.00 Z"/>
+  <circle cx="335.000" cy="322.179" r="344.713" fill="#21cdb4" clip-path="url(#panel-cap-ach-clip)"/>
+</svg>

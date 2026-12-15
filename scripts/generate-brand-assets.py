@@ -17,39 +17,65 @@ YELLOW = (251, 233, 131)
 WHITE = (255, 255, 255)
 DARK = (80, 89, 91)
 
+POPPINS_BOLD = FONTS / "poppins-latin-700.woff2"
+POPPINS_MED = FONTS / "poppins-latin-500.woff2"
 
-def _load_font(size: int):
+
+def _load_font(path: Path, size: int):
     from PIL import ImageFont
 
-    for path in (FONTS / "montserrat-latin-700.ttf", FONTS / "poppins-latin-700.woff2"):
-        try:
-            return ImageFont.truetype(str(path), size=size)
-        except OSError:
-            continue
     try:
-        return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size=size)
+        return ImageFont.truetype(str(path), size=size)
     except OSError:
-        return ImageFont.load_default()
+        return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", size=size)
 
 
-def _draw_ko_icon(size: int) -> "Image.Image":
+def _rounded_rect_mask(size: int, radius_frac: float = 0.22) -> "Image.Image":
     from PIL import Image, ImageDraw
 
-    im = Image.new("RGB", (size, size), TEAL)
-    draw = ImageDraw.Draw(im)
-  # yellow arc motif (bottom-right)
-    r = int(size * 0.72)
-    cx, cy = int(size * 1.08), int(size * 1.08)
-    draw.pieslice((cx - r, cy - r, cx + r, cy + r), 200, 320, fill=YELLOW)
-    inner = int(r * 0.62)
-    draw.pieslice((cx - inner, cy - inner, cx + inner, cy + inner), 200, 320, fill=TEAL)
+    mask = Image.new("L", (size, size), 0)
+    r = int(size * radius_frac)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=r, fill=255)
+    return mask
 
-    font = _load_font(int(size * 0.38))
+
+def _draw_ko_simple(size: int, letter_fill=WHITE) -> "Image.Image":
+    """Small-size favicon: teal rounded square + bold KO only."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    base = Image.new("RGBA", (size, size), TEAL + (255,))
+    mask = _rounded_rect_mask(size)
+    im.paste(base, mask=mask)
+    draw = ImageDraw.Draw(im)
+    font = _load_font(POPPINS_BOLD, int(size * 0.42))
     text = "KO"
     bbox = draw.textbbox((0, 0), text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
     x = (size - tw) // 2 - bbox[0]
-    y = (size - th) // 2 - bbox[1] - int(size * 0.02)
+    y = (size - th) // 2 - bbox[1] - max(0, size // 32)
+    draw.text((x, y), text, fill=letter_fill + (255,), font=font)
+    return im
+
+
+def _draw_ko_with_arc(size: int) -> "Image.Image":
+    """Large icons: KO on teal with yellow arc tucked in bottom-right behind letters."""
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (size, size), TEAL)
+    draw = ImageDraw.Draw(im)
+    r_outer = int(size * 0.78)
+    cx, cy = int(size * 1.12), int(size * 1.12)
+    draw.pieslice((cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer), 205, 320, fill=YELLOW)
+    r_inner = int(r_outer * 0.62)
+    draw.pieslice((cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner), 205, 320, fill=TEAL)
+
+    font = _load_font(POPPINS_BOLD, int(size * 0.34))
+    text = "KO"
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    x = (size - tw) // 2 - bbox[0]
+    y = (size - th) // 2 - bbox[1] - int(size * 0.03)
     draw.text((x, y), text, fill=CORAL, font=font)
     return im
 
@@ -57,20 +83,27 @@ def _draw_ko_icon(size: int) -> "Image.Image":
 def write_favicons() -> None:
     from PIL import Image
 
-    sizes = {16: _draw_ko_icon(16), 32: _draw_ko_icon(32), 48: _draw_ko_icon(48)}
-    sizes[32].save(ASSETS / "favicon.ico", format="ICO", sizes=[(s, s) for s in (16, 32, 48)])
-    sizes[32].save(ASSETS / "favicon-32.png")
+    simple = {16: _draw_ko_simple(16), 32: _draw_ko_simple(32), 48: _draw_ko_simple(48)}
+    simple[32].convert("RGB").save(ASSETS / "favicon-32.png")
 
+    ico_images = [simple[s].convert("RGBA") for s in (16, 32, 48)]
+    ico_images[2].save(
+        ASSETS / "favicon.ico",
+        format="ICO",
+        sizes=[(16, 16), (32, 32), (48, 48)],
+        append_images=ico_images[:2],
+    )
+
+    teal_hex = f"#{TEAL[0]:02x}{TEAL[1]:02x}{TEAL[2]:02x}"
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KO">
-  <rect width="64" height="64" fill="#{TEAL[0]:02x}{TEAL[1]:02x}{TEAL[2]:02x}"/>
-  <path fill="#{YELLOW[0]:02x}{YELLOW[1]:02x}{YELLOW[2]:02x}" d="M64 64H18a46 46 0 0 1 46-46Z"/>
-  <text x="32" y="38" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="24" font-weight="700" fill="#{CORAL[0]:02x}{CORAL[1]:02x}{CORAL[2]:02x}">KO</text>
+  <rect width="64" height="64" rx="14" fill="{teal_hex}"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="26" font-weight="700" fill="#ffffff">KO</text>
 </svg>'''
     (ASSETS / "favicon.svg").write_text(svg, encoding="utf-8")
 
-    _draw_ko_icon(180).save(ASSETS / "apple-touch-icon.png", optimize=True)
-    _draw_ko_icon(192).save(ASSETS / "icon-192.png", optimize=True)
-    _draw_ko_icon(512).save(ASSETS / "icon-512.png", optimize=True)
+    _draw_ko_with_arc(180).save(ASSETS / "apple-touch-icon.png", optimize=True)
+    _draw_ko_with_arc(192).save(ASSETS / "icon-192.png", optimize=True)
+    _draw_ko_with_arc(512).save(ASSETS / "icon-512.png", optimize=True)
 
 
 def write_manifest() -> None:
@@ -97,55 +130,63 @@ def write_og_image() -> None:
     w, h = 1200, 630
     im = Image.new("RGB", (w, h), WHITE)
     draw = ImageDraw.Draw(im)
-    # teal left band
-    draw.rectangle((0, 0, 420, h), fill=TEAL)
-    # yellow arc
-    r = 520
-    draw.pieslice((w - r * 2 + 80, h - r, w + 180, h + r), 200, 290, fill=YELLOW)
-    draw.pieslice((w - r + 200, h - r + 40, w + 60, h + r - 60), 200, 290, fill=WHITE)
+
+    teal_w = 380
+    draw.rectangle((0, 0, teal_w, h), fill=TEAL)
 
     if HEADSHOT.is_file():
         photo = Image.open(HEADSHOT).convert("RGB")
-        photo = ImageOps.fit(photo, (220, 220), method=Image.Resampling.LANCZOS)
-        mask = Image.new("L", (220, 220), 0)
-        mdraw = ImageDraw.Draw(mask)
-        mdraw.ellipse((0, 0, 219, 219), fill=255)
-        im.paste(photo, (100, (h - 220) // 2), mask=mask)
+        photo = ImageOps.fit(photo, (240, 240), method=Image.Resampling.LANCZOS)
+        mask = Image.new("L", (240, 240), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, 239, 239), fill=255)
+        im.paste(photo, (70, (h - 240) // 2), mask=mask)
 
-    title_font = _load_font(56)
-    sub_font = _load_font(32)
-    draw.text((360, 200), "Kehinde Ogunde", fill=CORAL, font=title_font)
+    text_x = teal_w + 48
+    title_font = _load_font(POPPINS_BOLD, 58)
+    sub_font = _load_font(POPPINS_MED, 34)
+    detail_font = _load_font(POPPINS_MED, 28)
+    draw.text((text_x, 210), "Kehinde Ogunde", fill=CORAL, font=title_font)
+    draw.text((text_x, 290), "Senior Software Engineer", fill=DARK, font=sub_font)
     draw.text(
-        (360, 280),
-        "Senior Software Engineer",
-        fill=DARK,
-        font=sub_font,
-    )
-    draw.text(
-        (360, 330),
+        (text_x, 348),
         "Backend · NestJS · Node.js · TypeScript",
         fill=DARK,
-        font=_load_font(26),
+        font=detail_font,
     )
+
+    # Yellow quarter-ring bottom-right (does not overlap text)
+    cx, cy = w + 40, h + 60
+    r_outer = 340
+    draw.pieslice((cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer), 198, 278, fill=YELLOW)
+    r_inner = int(r_outer * 0.68)
+    draw.pieslice((cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner), 198, 278, fill=WHITE)
 
     out = ASSETS / "og-image.png"
     im.save(out, optimize=True)
-    (ROOT / "docs" / "screenshots" / "og-image.png").parent.mkdir(parents=True, exist_ok=True)
-    im.save(ROOT / "docs" / "screenshots" / "og-image.png", optimize=True)
+    shot = ROOT / "docs" / "screenshots" / "og-image.png"
+    shot.parent.mkdir(parents=True, exist_ok=True)
+    im.save(shot, optimize=True)
     print("Wrote", out)
 
 
 def write_favicon_preview() -> None:
     from PIL import Image
 
-    tiles = [_draw_ko_icon(s) for s in (16, 32, 180)]
+    tiles = [
+        _draw_ko_simple(16).convert("RGB"),
+        _draw_ko_simple(32).convert("RGB"),
+        _draw_ko_with_arc(180),
+    ]
     pad = 16
     row_h = max(t.height for t in tiles)
     row_w = sum(t.width for t in tiles) + pad * (len(tiles) + 1)
     preview = Image.new("RGB", (row_w, row_h + pad * 2), (245, 245, 245))
     x = pad
     for t in tiles:
-        preview.paste(t, (x, pad))
+        if t.mode == "RGBA":
+            preview.paste(t, (x, pad), t.split()[-1])
+        else:
+            preview.paste(t, (x, pad))
         x += t.width + pad
     out = ROOT / "docs" / "screenshots" / "favicon-preview.png"
     out.parent.mkdir(parents=True, exist_ok=True)
