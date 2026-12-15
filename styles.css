@@ -221,9 +221,10 @@ img {
 
   .cv-mobile-hero-art {
     display: block;
-    width: min(100%, 21.75rem);
+    width: 100%;
     max-width: 100%;
     height: auto;
+    aspect-ratio: 786 / 654;
     margin: 0 auto;
   }
 
@@ -266,13 +267,20 @@ img {
   .cv-mobile-panel-cap {
     display: block;
     width: 100%;
+    max-width: 100%;
     height: auto;
     margin: 0;
     vertical-align: top;
   }
 
   .cv-mobile-hero + .cv-mobile-panel .cv-mobile-panel-cap {
-    margin-top: -0.12rem;
+    aspect-ratio: 786 / 360;
+    margin-top: calc(-6px * (100vw / 390));
+    max-width: 100%;
+  }
+
+  .cv-mobile-panel--tail .cv-mobile-panel-cap {
+    aspect-ratio: 786 / 210;
   }
 
   .cv-mobile-panel-inner {

@@ -82,7 +82,7 @@ async function main() {
   const { spawnSync } = await import("child_process");
   const cmp = spawnSync(
     "python3",
-    [path.join(__dirname, "build-mobile-hero-comparison.py"), outDir, path.join(root, "assets/mobile-cv/hero-page1.png")],
+    [path.join(__dirname, "build-mobile-hero-comparison.py"), outDir],
     { stdio: "inherit", cwd: root },
   );
   if (cmp.status !== 0) {
