@@ -108,7 +108,7 @@ def write_favicons() -> None:
 
 def write_manifest() -> None:
     manifest = {
-        "name": "Kehinde Ogunde — Senior Software Engineer",
+        "name": "Kehinde Ogunde — Software Engineer",
         "short_name": "K. Ogunde",
         "start_url": "/",
         "display": "standalone",
@@ -142,21 +142,25 @@ def write_og_image() -> None:
         im.paste(photo, (70, (h - 240) // 2), mask=mask)
 
     text_x = teal_w + 48
+    max_text_w = w - text_x - 56
     title_font = _load_font(POPPINS_BOLD, 58)
     sub_font = _load_font(POPPINS_MED, 34)
-    detail_font = _load_font(POPPINS_MED, 28)
-    draw.text((text_x, 210), "Kehinde Ogunde", fill=CORAL, font=title_font)
-    draw.text((text_x, 290), "Senior Software Engineer", fill=DARK, font=sub_font)
-    draw.text(
-        (text_x, 348),
-        "Backend · NestJS · Node.js · TypeScript",
-        fill=DARK,
-        font=detail_font,
-    )
+    detail_line = "Backend · Full-stack · React · NestJS · Node.js · Java"
+    detail_size = 26
+    detail_font = _load_font(POPPINS_MED, detail_size)
+    detail_bb = draw.textbbox((0, 0), detail_line, font=detail_font)
+    while (detail_bb[2] - detail_bb[0]) > max_text_w and detail_size > 20:
+        detail_size -= 1
+        detail_font = _load_font(POPPINS_MED, detail_size)
+        detail_bb = draw.textbbox((0, 0), detail_line, font=detail_font)
 
-    # Yellow quarter-ring bottom-right (does not overlap text)
-    cx, cy = w + 40, h + 60
-    r_outer = 340
+    draw.text((text_x, 210), "Kehinde Ogunde", fill=CORAL, font=title_font)
+    draw.text((text_x, 290), "Software Engineer", fill=DARK, font=sub_font)
+    draw.text((text_x, 348), detail_line, fill=DARK, font=detail_font)
+
+    # Yellow quarter-ring bottom-right (kept clear of the longer skills line)
+    cx, cy = w + 110, h + 100
+    r_outer = 310
     draw.pieslice((cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer), 198, 278, fill=YELLOW)
     r_inner = int(r_outer * 0.68)
     draw.pieslice((cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner), 198, 278, fill=WHITE)
