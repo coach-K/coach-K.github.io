@@ -40,6 +40,19 @@ async function runViewport(page, width, height, label) {
     const colRightPage = 568;
     const pageBottom = 792;
 
+    const bandTop = 258;
+    const bandLeft = 278;
+    const legacyC = [...pf2.querySelectorAll(".pc div.c")].filter((el) => {
+      if (el.className.includes("y4b")) return false;
+      const r = el.getBoundingClientRect();
+      const topPage = (r.top - innerRect.top) / scale;
+      const leftPage = (r.left - innerRect.left) / scale;
+      return topPage >= bandTop - 1 && leftPage >= bandLeft - 1;
+    });
+    if (legacyC.length) {
+      errors.push(`pdf2htmlEX .c wrappers in education band: ${legacyC.length}`);
+    }
+
     const cX1 = [...pf2.querySelectorAll(".pc .c.x1")];
     const strayC = cX1.filter((el) => !el.className.includes("y4b"));
     if (strayC.length) {
@@ -75,6 +88,9 @@ async function runViewport(page, width, height, label) {
     const ctx = canvas.getContext("2d");
     if (ctx) {
       const probes = [
+        [300, 330],
+        [300, 355],
+        [300, 385],
         [300, 530],
         [300, 560],
         [300, 590],

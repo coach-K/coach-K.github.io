@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Composite page-2 .bi PNG: keep full-PDF text except patched education/volunteer bands."""
+"""Composite page-2 .bi PNG and color-key the education band to white + yellow arc only."""
 from __future__ import annotations
 
 import base64
@@ -16,16 +16,17 @@ NO_TEXT_PDF = ROOT / ".tmp-mobile-cv-art/Kehinde-Ogunde-CV-no-text.pdf"
 PAGE_W = 612.0
 PAGE_H = 792.0
 
-# Strip baked text + stray rules in the patched band; keep SCHOOLS heading in PNG above y≈305.
-GRAPHICS_PATCHES = ((278.0, 305.0, 334.0, 487.0),)
-
-# pdf2htmlEX no-text pass drops BT..ET only; vector bullets/rules stay in both renders.
-# Paint these out after composite (page coords, top-origin).
-LEGACY_ERASE_RECTS = (
-    (273.0, 408.0, 30.0, 310.0),  # left-gutter bullet glyphs (volunteer / NestJS)
-    (275.0, 558.0, 276.0, 14.0),  # teal divider above legacy volunteer block
-    (275.0, 706.0, 288.0, 9.0),  # grey rule fragment above page foot / arc
+sys.path.insert(0, str(ROOT / "scripts"))
+from page2_right_band import (  # noqa: E402
+    BAND_HEIGHT,
+    BAND_LEFT,
+    BAND_TOP,
+    BAND_WIDTH,
+    band_pixel_violations,
+    color_key_right_band,
 )
+
+GRAPHICS_PATCHES = ((BAND_LEFT, BAND_TOP, BAND_WIDTH, BAND_HEIGHT),)
 
 
 def _png_size(data: bytes) -> tuple[int, int]:
@@ -46,7 +47,7 @@ def _render_page(pdf_path: Path, zoom_x: float, zoom_y: float) -> bytes:
     return pix.tobytes("png")
 
 
-def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) -> bytes:
+def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) -> tuple[bytes, tuple[int, int, int]]:
     try:
         from PIL import Image
     except ImportError:
@@ -67,18 +68,15 @@ def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) 
         y1 = int(round((top + height) * zoom_y))
         region = clear.crop((x0, y0, x1, y1))
         out.paste(region, (x0, y0))
-    for left, top, width, height in LEGACY_ERASE_RECTS:
-        x0 = int(round(left * zoom_x))
-        y0 = int(round(top * zoom_y))
-        x1 = int(round((left + width) * zoom_x))
-        y1 = int(round((top + height) * zoom_y))
-        from PIL import ImageDraw
-
-        ImageDraw.Draw(out).rectangle((x0, y0, x1, y1), fill=(255, 255, 255))
-
+    yellow = color_key_right_band(out, zoom_x, zoom_y)
+    violations = band_pixel_violations(out, zoom_x, zoom_y, yellow)
+    if violations:
+        raise SystemExit(
+            "page-2 band color-key left disallowed pixels:\n  " + "\n  ".join(violations)
+        )
     buf = BytesIO()
     out.save(buf, format="PNG", optimize=True)
-    return buf.getvalue()
+    return buf.getvalue(), yellow
 
 
 def main() -> None:
@@ -100,12 +98,15 @@ def main() -> None:
 
     full_png = _render_page(FULL_PDF, zoom_x, zoom_y)
     clear_png = _render_page(NO_TEXT_PDF, zoom_x, zoom_y)
-    out_png = _composite(full_png, clear_png, zoom_x, zoom_y)
+    out_png, yellow = _composite(full_png, clear_png, zoom_x, zoom_y)
 
     b64 = base64.b64encode(out_png).decode("ascii")
     html = html[: m.start(1)] + b64 + html[m.end(1) :]
     EMBED.write_text(html, encoding="utf-8")
-    print(f"Composited page-2 .bi ({tw}x{th}), {len(GRAPHICS_PATCHES)} graphics-only patches")
+    print(
+        f"Composited page-2 .bi ({tw}x{th}), color-key band "
+        f"y>={BAND_TOP} arc_yellow=rgb{yellow}"
+    )
 
 
 if __name__ == "__main__":
