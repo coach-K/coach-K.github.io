@@ -212,11 +212,15 @@ img {
     z-index: 1;
   }
 
-  .cv-edu-patch .cv-edu-line,
-  .cv-edu-patch .cv-edu-bul-item {
+  .cv-edu-patch .cv-edu-flow {
     z-index: 2;
     font-family: "Poppins", system-ui, sans-serif !important;
     font-synthesis: none;
+    text-decoration: none !important;
+  }
+
+  .cv-edu-patch .cv-edu-flow * {
+    text-decoration: none !important;
   }
 }
 

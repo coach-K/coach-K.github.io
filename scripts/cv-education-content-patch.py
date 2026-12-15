@@ -3,6 +3,9 @@
 Applied from build-cv-pdf-html.py so regeneration keeps owner content changes.
 Uses self-hosted Poppins (full glyphs) for patch text — pdf2htmlEX subset fonts miss
 letters that were not in the original PDF text.
+
+Typography matches pdf2htmlEX effective size: class font-size × .m0 scale (0.25),
+in the same 612×792 px coordinate space as .pc (before cv-scale.js viewport scale).
 """
 from __future__ import annotations
 
@@ -15,13 +18,28 @@ OUT = ROOT / "assets/cv-pdf-html"
 EMBED_PAGE2 = OUT / "embed-page2.html"
 CSS_PATH = OUT / "cv-pdf.css"
 
+PAGE_W = 612.0
 PAGE_H = 792.0
 X_COL = 294.19
-X_BULLET = 306.41
-BULLET_LINE = 13.5
+COL_W = PAGE_W - X_COL
+FLOW_TOP = 317.0
 
-# Volunteer block (PDF top origin) after fellowship bullets grow downward.
-VOL_GAP_AFTER_BULLETS = 42.0
+# pdf2htmlEX fs* font-size × 0.25 → page px (Poppins weights from Canva PDF).
+FS_SEC = 60.197997 * 0.25
+FS_ROLE = 52.662664 * 0.25
+FS_META = 45.155553 * 0.25
+FS_BUL = 37.619998 * 0.25
+LH_BUL = 13.5
+
+# Vertical rhythm from Canva PDF page 2 (top-origin px).
+GAP_ROLE_META = 12.0
+GAP_META_SEC = 10.0
+GAP_SEC_ROLE = 12.0
+GAP_META_BUL = 12.0
+GAP_BUL_ITEM = 0.0
+GAP_SEC_BLOCK = 16.0
+GAP_NEST_ROLE = 8.0
+GAP_ROLE_BUL = 10.0
 
 
 def _cover(left: float, top: float, w: float, h: float) -> str:
@@ -32,78 +50,92 @@ def _cover(left: float, top: float, w: float, h: float) -> str:
 
 
 def poppins_faces_css() -> str:
-    """Overlay styles; full Poppins files are in assets/fonts (see styles.css @font-face)."""
+    return """
+@font-face{font-family:"Poppins";font-style:normal;font-weight:300;font-display:swap;
+src:url("../fonts/poppins-latin-300.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;
+src:url("../fonts/poppins-latin-400.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;
+src:url("../fonts/poppins-latin-500.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:600;font-display:swap;
+src:url("../fonts/poppins-latin-600.woff2") format("woff2");}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:700;font-display:swap;
+src:url("../fonts/poppins-latin-700.woff2") format("woff2");}
+"""
+
+
+def flow_layout_css() -> str:
     return f"""
-@font-face{{font-family:"Poppins";font-style:normal;font-weight:300;font-display:swap;
-src:url("../fonts/poppins-latin-300.woff2") format("woff2");}}
-@font-face{{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;
-src:url("../fonts/poppins-latin-400.woff2") format("woff2");}}
-@font-face{{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;
-src:url("../fonts/poppins-latin-500.woff2") format("woff2");}}
-@font-face{{font-family:"Poppins";font-style:normal;font-weight:700;font-display:swap;
-src:url("../fonts/poppins-latin-700.woff2") format("woff2");}}
-.cv-edu-patch .cv-edu-line,.cv-edu-patch .cv-edu-bul-item{{
-position:absolute;margin:0;padding:0;
-font-family:"Poppins",system-ui,sans-serif!important;
-letter-spacing:0!important;transform:none!important;
-font-synthesis:none;
+#pf2 .cv-edu-flow{{
+position:absolute;left:{X_COL:.2f}px;top:{FLOW_TOP:.2f}px;width:{COL_W:.2f}px;
+box-sizing:border-box;margin:0;padding:0;
+font-family:"Poppins",system-ui,sans-serif;font-synthesis:none;
+text-decoration:none!important;
+--cv-g-role-meta:{GAP_ROLE_META:.2f}px;
+--cv-g-meta-sec:{GAP_META_SEC:.2f}px;
+--cv-g-sec-role:{GAP_SEC_ROLE:.2f}px;
+--cv-g-meta-bul:{GAP_META_BUL:.2f}px;
+--cv-g-bul-item:{GAP_BUL_ITEM:.2f}px;
+--cv-g-sec-block:{GAP_SEC_BLOCK:.2f}px;
+--cv-g-nest-role:{GAP_NEST_ROLE:.2f}px;
+--cv-g-role-bul:{GAP_ROLE_BUL:.2f}px;
 }}
-.cv-edu-patch .cv-edu-line{{white-space:pre;line-height:1.2;}}
-.cv-edu-patch .cv-edu-sec{{
-font-weight:700;font-size:15.0495pt;color:rgb(236,81,54);
+#pf2 .cv-edu-flow *{{text-decoration:none!important;}}
+#pf2 .cv-edu-sec{{
+margin:0 0 var(--cv-g-sec-role) 0;padding:0;
+font-weight:700;font-size:{FS_SEC:.4f}px;line-height:1.2;
+color:rgb(236,81,54);letter-spacing:0;
 }}
-.cv-edu-patch .cv-edu-role{{
-font-weight:500;font-size:13.1657pt;color:rgb(33,205,180);
+#pf2 .cv-edu-sec.cv-edu-sec--block{{margin-top:var(--cv-g-sec-block);}}
+#pf2 .cv-edu-meta + .cv-edu-sec{{margin-top:var(--cv-g-meta-sec);margin-bottom:var(--cv-g-sec-role);}}
+#pf2 .cv-edu-role{{
+margin:0 0 var(--cv-g-role-meta) 0;padding:0;
+font-weight:500;font-size:{FS_ROLE:.4f}px;line-height:1.2;
+color:rgb(33,205,180);letter-spacing:0;
 }}
-.cv-edu-patch .cv-edu-meta{{
-font-weight:500;font-size:11.2889pt;color:rgb(80,89,91);
+#pf2 .cv-edu-meta{{
+margin:0 0 var(--cv-g-meta-bul) 0;padding:0;
+font-weight:500;font-size:{FS_META:.4f}px;line-height:1.2;
+color:rgb(80,89,91);letter-spacing:0;
 }}
-.cv-edu-patch .cv-edu-bul-item{{
-left:{X_BULLET:.2f}px;width:290px;
-font-weight:300;font-size:9.405pt;color:rgb(80,89,91);
-line-height:{BULLET_LINE:.2f}pt;
-padding-left:0.85em;text-indent:-0.85em;
+#pf2 .cv-edu-bul{{
+margin:0;padding:0;list-style:none;
+}}
+#pf2 .cv-edu-bul li{{
+margin:0 0 var(--cv-g-bul-item) 0;padding:0 0 0 0.85em;text-indent:-0.85em;
+font-weight:300;font-size:{FS_BUL:.4f}px;line-height:{LH_BUL:.2f}px;
+color:rgb(80,89,91);letter-spacing:0;
+}}
+#pf2 .cv-edu-bul li::marker{{content:none;}}
+#pf2 .cv-edu-role.cv-edu-role--nest{{margin-top:var(--cv-g-nest-role);margin-bottom:var(--cv-g-role-bul);}}
+#pf2 .cv-edu-measure{{
+position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
+pointer-events:none;visibility:hidden;white-space:nowrap;margin:0;padding:0;
+}}
+#pf2 .cv-edu-measure .cv-edu-sec,
+#pf2 .cv-edu-measure .cv-edu-role,
+#pf2 .cv-edu-measure .cv-edu-meta,
+#pf2 .cv-edu-measure .cv-edu-bul li{{margin:0;}}
+#pf2 .cv-edu-measure .t.cv-edu-pdf-ref{{
+position:relative!important;font-family:"Poppins",system-ui,sans-serif!important;
+transform:matrix(0.25,0,0,0.25,0,0)!important;transform-origin:0 100%!important;
 }}
 """
 
 
-def _line(y_top: float, css_class: str, text: str, *, x: float = X_COL) -> str:
-    esc = html.escape(text, quote=False)
-    return (
-        f'<div class="cv-edu-line {css_class}" style="left:{x:.2f}px;top:{y_top:.2f}px">'
-        f"{esc}</div>"
-    )
+def _esc(text: str) -> str:
+    return html.escape(text, quote=False)
 
 
-def _bullet_item(y_top: float, lines: list[str]) -> tuple[str, float]:
-    """One logical bullet; browser wraps with hanging indent (matches Canva PDF)."""
-    if not lines:
-        return "", y_top
-    body = " ".join(lines)
-    inner = html.escape("• " + body, quote=False)
-    est_lines = max(1, -(-len(body) // 52))
-    block_h = BULLET_LINE * est_lines
-    markup = f'<div class="cv-edu-bul-item" style="top:{y_top:.2f}px">{inner}</div>'
-    return markup, y_top + block_h
+def _bul_list(items: list[list[str]]) -> str:
+    lis: list[str] = []
+    for parts in items:
+        body = " ".join(parts)
+        lis.append(f"<li>• {_esc(body)}</li>")
+    return '<ul class="cv-edu-bul">' + "".join(lis) + "</ul>"
 
 
 def education_css_and_markup() -> tuple[str, str]:
-    """Return (append_css, inner_html) for #pf2 .cv-edu-patch."""
-    html_chunks: list[str] = []
-
-    html_chunks.append(_cover(288.0, 312.0, 312.0, 46.0))
-    # Baked Andela / fellowship bullets in the PNG (HTML overlays replace them).
-    html_chunks.append(_cover(288.0, 355.0, 312.0, 185.0))
-    html_chunks.append(_cover(288.0, 505.0, 312.0, 210.0))
-
-    html_chunks.append(_line(317.0, "cv-edu-role", "MOSHOOD ABIOLA POLYTECHNIC"))
-    html_chunks.append(_line(336.6, "cv-edu-meta", "Computer Science | 2011 - 2013"))
-    html_chunks.append(_line(356.0, "cv-edu-sec", "INSTITUTIONS AND FELLOWSHIP"))
-    html_chunks.append(_line(378.0, "cv-edu-role", "ANDELA FELLOW"))
-    html_chunks.append(_line(398.0, "cv-edu-meta", "Software Engineering | 2015 - 2020"))
-
-    # Meta line ends ~416.5; first bullet ~1pt below (matches old Andela block in Canva PDF).
-    y_bul = 418.0
     andela_items = [
         [
             "Spearheaded the development of iReaction, a Java library for",
@@ -116,25 +148,6 @@ def education_css_and_markup() -> tuple[str, str]:
         ],
         ["Top 0.1% of software engineer at Andela, delivering cutting-edge solutions and mentorship."],
     ]
-    for lines in andela_items:
-        blk, y_bul = _bullet_item(y_bul, lines)
-        html_chunks.append(blk)
-        y_bul += 2.0
-
-    vol_y = y_bul + VOL_GAP_AFTER_BULLETS
-    html_chunks.append(_line(vol_y, "cv-edu-sec", "VOLUNTEER & OPEN SOURCE"))
-    html_chunks.append(
-        _line(vol_y + 37.8, "cv-edu-role", "(VOLUNTEER) PROGRAM MANAGER & LEADER")
-    )
-    html_chunks.append(
-        _line(
-            vol_y + 58.2,
-            "cv-edu-meta",
-            "The Salvation Army Division, San Diego, USA | 2023",
-        )
-    )
-
-    y_v = vol_y + 83.2
     vol_items = [
         [
             "Inspired and educated kids aged 7-16 about faith, while",
@@ -146,26 +159,42 @@ def education_css_and_markup() -> tuple[str, str]:
         ],
         ["Fostered teamwork, creativity, and leadership skills."],
     ]
-    for lines in vol_items:
-        blk, y_v = _bullet_item(y_v, lines)
-        html_chunks.append(blk)
-        y_v += 2.0
 
-    nestjs_title_y = y_v + 18.0
-    html_chunks.append(_line(nestjs_title_y, "cv-edu-role", "(OPEN SOURCE) NESTJS"))
-    njs_blk, _y_after_njs = _bullet_item(
-        nestjs_title_y + 22.0,
-        [
-            "File upload: memory buffering vs disk storage and file size limits",
-            "for Multer (merged by NestJS creator Kamil Myśliwiec)",
-        ],
-    )
-    html_chunks.append(njs_blk)
+    covers = [
+        _cover(288.0, 312.0, 318.0, 200.0),
+        _cover(288.0, 500.0, 318.0, 235.0),
+    ]
+
+    flow = f"""
+<div class="cv-edu-flow">
+<p class="cv-edu-role">{_esc("MOSHOOD ABIOLA POLYTECHNIC")}</p>
+<p class="cv-edu-meta">{_esc("Computer Science | 2011 - 2013")}</p>
+<p class="cv-edu-sec">{_esc("INSTITUTIONS AND FELLOWSHIP")}</p>
+<p class="cv-edu-role">{_esc("ANDELA FELLOW")}</p>
+<p class="cv-edu-meta">{_esc("Software Engineering | 2015 - 2020")}</p>
+{_bul_list(andela_items)}
+<p class="cv-edu-sec cv-edu-sec--block">{_esc("VOLUNTEER & OPEN SOURCE")}</p>
+<p class="cv-edu-role">{_esc("(VOLUNTEER) PROGRAM MANAGER & LEADER")}</p>
+<p class="cv-edu-meta">{_esc("The Salvation Army Division, San Diego, USA | 2023")}</p>
+{_bul_list(vol_items)}
+<p class="cv-edu-role cv-edu-role--nest">{_esc("(OPEN SOURCE) NESTJS")}</p>
+<ul class="cv-edu-bul"><li>• {_esc("File upload: memory buffering vs disk storage and file size limits for Multer (merged by NestJS creator Kamil Myśliwiec)")}</li></ul>
+<div class="cv-edu-measure" aria-hidden="true">
+<div class="t m0 ff2 fs1 fc0 cv-edu-pdf-ref" data-cv-ref="section">Mg</div>
+<div class="t m0 ff2 fs3 fc2 cv-edu-pdf-ref" data-cv-ref="role">Mg</div>
+<div class="t m0 ff2 fs2 fc1 cv-edu-pdf-ref" data-cv-ref="meta">Mg</div>
+<div class="t m0 x14 ff6 fs5 fc1 cv-edu-pdf-ref" data-cv-ref="bullet">Mg</div>
+</div>
+</div>
+"""
 
     css_chunks = [
         poppins_faces_css(),
+        flow_layout_css(),
         "#pf2 .bi{z-index:0!important;}\n",
-        "#pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;}\n",
+        "#pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;pointer-events:none;}\n",
+        "#pf2 .cv-edu-cover{z-index:1;}\n",
+        "#pf2 .cv-edu-flow{z-index:2;}\n",
         "#pf2 .c.x1.y73.w11.he{display:none!important;}\n",
         "#pf2 .c.x0.y6a.w10.h1d{display:none!important;}\n",
     ]
@@ -173,7 +202,8 @@ def education_css_and_markup() -> tuple[str, str]:
     css = "/* cv-education-content-patch */\n" + "".join(css_chunks)
     inner = (
         '<!-- cv-edu-patch-begin --><div class="cv-edu-patch">'
-        + "".join(html_chunks)
+        + "".join(covers)
+        + flow
         + "</div><!-- cv-edu-patch-end -->"
     )
     return css, inner
@@ -188,11 +218,11 @@ def strip_existing_patch(css: str) -> str:
     ).rstrip() + "\n"
 
 
-def strip_patch_markup(html: str) -> str:
+def strip_patch_markup(html_text: str) -> str:
     return re.sub(
         r"<!-- cv-edu-patch-begin -->.*?<!-- cv-edu-patch-end -->",
         "",
-        html,
+        html_text,
         flags=re.S,
     )
 
