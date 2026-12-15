@@ -52,6 +52,20 @@ async function main() {
   await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page2-crop-1440.png") });
   await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "page2-full-1440.png") });
 
+  await desktop.setViewportSize({ width: 820, height: 2600 });
+  await desktop.goto(baseUrl, { waitUntil: "networkidle" });
+  await desktop.evaluate(() => document.fonts.ready);
+  await applyCvScale(desktop);
+  await desktop.waitForTimeout(400);
+  await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "page2-full-820.png") });
+
+  await desktop.setViewportSize({ width: 1440, height: 2200 });
+  await desktop.goto(baseUrl, { waitUntil: "networkidle" });
+  await desktop.evaluate(() => document.fonts.ready);
+  await applyCvScale(desktop);
+  await desktop.locator(".page-2").scrollIntoViewIfNeeded();
+  await desktop.waitForTimeout(400);
+
   const page2Inner = await desktop.locator(".page-2 .cv-page-inner").boundingBox();
   if (page2Inner) {
     const bottomTop = page2Inner.y + page2Inner.height * 0.62;

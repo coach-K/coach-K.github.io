@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Composite page-2 .bi PNG and color-key the education band to white + yellow arc only."""
+"""Paint page-2 education band as synthetic white + fitted yellow annulus."""
 from __future__ import annotations
 
 import base64
@@ -18,15 +18,12 @@ PAGE_H = 792.0
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from page2_right_band import (  # noqa: E402
-    BAND_HEIGHT,
-    BAND_LEFT,
     BAND_TOP,
-    BAND_WIDTH,
     band_pixel_violations,
-    color_key_right_band,
+    check_seam,
+    fit_yellow_geometry,
+    paint_band,
 )
-
-GRAPHICS_PATCHES = ((BAND_LEFT, BAND_TOP, BAND_WIDTH, BAND_HEIGHT),)
 
 
 def _png_size(data: bytes) -> tuple[int, int]:
@@ -47,7 +44,7 @@ def _render_page(pdf_path: Path, zoom_x: float, zoom_y: float) -> bytes:
     return pix.tobytes("png")
 
 
-def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) -> tuple[bytes, tuple[int, int, int]]:
+def _paint_band_background(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float):
     try:
         from PIL import Image
     except ImportError:
@@ -58,28 +55,21 @@ def _composite(full_png: bytes, clear_png: bytes, zoom_x: float, zoom_y: float) 
 
     full = Image.open(BytesIO(full_png)).convert("RGB")
     clear = Image.open(BytesIO(clear_png)).convert("RGB")
-    if full.size != clear.size:
-        clear = clear.resize(full.size, Image.Resampling.LANCZOS)
-    arc_reference = full.copy()
+    geom = fit_yellow_geometry(clear, zoom_x, zoom_y)
+    before = full.copy()
     out = full.copy()
-    for left, top, width, height in GRAPHICS_PATCHES:
-        x0 = int(round(left * zoom_x))
-        y0 = int(round(top * zoom_y))
-        x1 = int(round((left + width) * zoom_x))
-        y1 = int(round((top + height) * zoom_y))
-        region = clear.crop((x0, y0, x1, y1))
-        out.paste(region, (x0, y0))
-    yellow = color_key_right_band(out, zoom_x, zoom_y, reference_img=arc_reference)
-    violations = band_pixel_violations(
-        out, zoom_x, zoom_y, yellow, reference_img=arc_reference
-    )
+    paint_band(out, geom, zoom_x, zoom_y)
+    seam_errs = check_seam(before, out, geom, zoom_x, zoom_y)
+    if seam_errs:
+        raise SystemExit("band seam check failed:\n  " + "\n  ".join(seam_errs))
+    violations = band_pixel_violations(out, geom, zoom_x, zoom_y)
     if violations:
         raise SystemExit(
-            "page-2 band color-key left disallowed pixels:\n  " + "\n  ".join(violations)
+            "page-2 synthetic band pixel check failed:\n  " + "\n  ".join(violations)
         )
     buf = BytesIO()
     out.save(buf, format="PNG", optimize=True)
-    return buf.getvalue(), yellow
+    return buf.getvalue(), geom
 
 
 def main() -> None:
@@ -101,14 +91,15 @@ def main() -> None:
 
     full_png = _render_page(FULL_PDF, zoom_x, zoom_y)
     clear_png = _render_page(NO_TEXT_PDF, zoom_x, zoom_y)
-    out_png, yellow = _composite(full_png, clear_png, zoom_x, zoom_y)
+    out_png, geom = _paint_band_background(full_png, clear_png, zoom_x, zoom_y)
 
     b64 = base64.b64encode(out_png).decode("ascii")
     html = html[: m.start(1)] + b64 + html[m.end(1) :]
     EMBED.write_text(html, encoding="utf-8")
     print(
-        f"Composited page-2 .bi ({tw}x{th}), color-key band "
-        f"y>={BAND_TOP} arc_yellow=rgb{yellow}"
+        f"Painted page-2 band (y>={BAND_TOP}) annulus "
+        f"cx={geom.cx:.2f} cy={geom.cy:.2f} "
+        f"r={geom.r_inner:.2f} R={geom.r_outer:.2f} yellow=rgb{geom.yellow}"
     )
 
 
