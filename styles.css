@@ -10,7 +10,8 @@
   --cv-pt-h: 792;
   --cv-display-max: 960px;
   --cv-side-left: 68.2px;
-  --cv-side-width: 182px;
+  --cv-side-width: 181.2px;
+  --cv-side-prose-w: 181.2px;
   --cv-main-x: 294.19px;
   --cv-page-pad-r: 15px;
   --cv-body-px: 9.5px;
@@ -178,21 +179,21 @@ img {
   left: var(--cv-main-x);
   top: 45.47px;
   max-width: 293.25px;
-  font-size: 40px;
+  font-size: 37px;
   font-weight: 700;
   line-height: 55.5px;
   color: var(--cv-coral);
   white-space: nowrap;
-  letter-spacing: -0.085em;
+  letter-spacing: 0;
 }
 
 .cv-p1-tagline {
   left: var(--cv-main-x);
   top: 92.09px;
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 500;
   line-height: 24.68px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--cv-body);
   white-space: nowrap;
@@ -200,15 +201,13 @@ img {
 
 .cv-h-coral {
   margin: 0;
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 700;
   line-height: 25px;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--cv-coral);
   white-space: nowrap;
-  display: inline-block;
-  max-width: 100%;
 }
 
 .cv-main-col {
@@ -223,10 +222,10 @@ img {
 
 .cv-h-white {
   margin: 0;
-  font-size: 20.5px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 22px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--cv-white);
   text-align: center;
@@ -234,22 +233,19 @@ img {
 
 .cv-role-title {
   margin: 0;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 21.6px;
-  letter-spacing: -0.09em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--cv-teal);
   white-space: nowrap;
-  display: inline-block;
-  max-width: 100%;
 }
 
 .cv-p2-vol > .cv-role-title:first-of-type {
-  white-space: nowrap;
-  font-size: 14.75px;
-  line-height: 21.6px;
-  letter-spacing: -0.075em;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: normal;
 }
 
 .cv-role-title--spaced {
@@ -292,18 +288,78 @@ img {
 
 .cv-p1-sidebar {
   top: 303.39px;
-  bottom: 6px;
-  overflow: hidden;
+  bottom: 18.5px;
   color: var(--cv-white);
 }
 
 .cv-p1-exec-h {
-  margin-bottom: 9px;
+  margin: 0 0 9px;
+}
+
+.cv-p1-exec {
+  position: absolute;
+  top: 31px;
+  left: 0;
+  width: var(--cv-side-prose-w);
+  max-height: 223px;
+  overflow: hidden;
 }
 
 .cv-p1-skills-h {
-  margin-top: 22px;
-  margin-bottom: 4px;
+  position: absolute;
+  top: 263px;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  z-index: 2;
+  padding-bottom: 2px;
+  background: var(--cv-teal);
+}
+
+.cv-p1-skills {
+  position: absolute;
+  top: 291.5px;
+  left: 0;
+  width: var(--cv-side-prose-w);
+}
+
+.cv-side-prose {
+  width: var(--cv-side-prose-w);
+  font-weight: 300;
+  font-size: 9.25px;
+  line-height: 13.35px;
+  color: var(--cv-white);
+}
+
+.cv-side-prose p {
+  margin: 0;
+}
+
+.cv-p1-exec p {
+  text-align: justify;
+  text-align-last: center;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+.cv-sidebar-line {
+  white-space: nowrap;
+  font-size: 9.25px;
+  line-height: var(--cv-line-px);
+}
+
+.cv-side-prose.cv-side-text--center {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.cv-side-prose.cv-side-text--left {
+  text-align: left;
+}
+
+.cv-skills strong {
+  font-weight: 700;
 }
 
 .cv-list {
@@ -339,17 +395,8 @@ img {
   text-align: left;
 }
 
-.cv-side-text .cv-line {
-  margin: 0;
-  line-height: var(--cv-line-px);
-}
-
 .cv-side-text a {
   color: var(--cv-white);
-}
-
-.cv-skills strong {
-  font-weight: 700;
 }
 
 .cv-side-list {
@@ -405,12 +452,12 @@ img {
 }
 
 .cv-p2-int-h {
-  margin-top: 28px;
+  margin-top: 22px;
   margin-bottom: 7px;
 }
 
 .cv-p2-contact-h {
-  margin-top: 30px;
+  margin-top: 24px;
   margin-bottom: 9px;
 }
 
@@ -432,12 +479,24 @@ img {
 .cv-p2-vol-h {
   margin-top: 30px;
   margin-bottom: 5px;
-  font-size: 22px;
-  letter-spacing: -0.045em;
+  font-size: 20px;
+  white-space: normal;
+  line-height: 1.15;
 }
 
-.cv-p2-contact {
-  word-break: break-word;
+.cv-p2-ach.cv-side-prose,
+.cv-p2-contact.cv-side-prose {
+  width: var(--cv-side-prose-w);
+}
+
+.cv-p2-ach .cv-sidebar-line,
+.cv-contact-lines .cv-sidebar-line {
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+.cv-contact-lines .cv-sidebar-line a {
+  text-decoration: underline;
 }
 
 .cv-p2-schools .cv-role-title {
@@ -594,7 +653,8 @@ img {
     width: 100%;
     height: auto;
     min-height: 0;
-    transform: none;
+    max-height: none;
+    transform: none !important;
     overflow: visible;
     font-size: 16px;
     line-height: 1.5;
@@ -603,16 +663,29 @@ img {
   .cv-canvas {
     width: 100%;
     height: auto;
+    max-height: none;
     display: flex;
     flex-direction: column;
   }
 
-  .cv-abs {
-    position: static;
+  .cv-abs,
+  .cv-p1-sidebar,
+  .cv-p2-sidebar {
+    position: static !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: auto !important;
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .cv-side-prose {
     width: auto;
-    left: auto;
-    right: auto;
-    top: auto;
+    max-width: none;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
   }
 
   .page-1 .cv-p1-portrait {
@@ -625,9 +698,11 @@ img {
   .page-1 .cv-p1-name {
     order: -2;
     font-size: 1.75rem;
-    line-height: 1.15;
+    line-height: 1.25;
+    letter-spacing: 0;
     text-align: center;
     white-space: normal;
+    max-width: none;
     padding: 0.75rem 1.25rem 0;
     color: var(--cv-coral);
     background: linear-gradient(180deg, var(--cv-yellow) 0%, #e8f5a0 100%);
@@ -665,6 +740,48 @@ img {
   .cv-p2-sidebar {
     background: var(--cv-teal);
     overflow: visible;
+  }
+
+  .cv-p1-exec-h,
+  .cv-p1-skills-h,
+  .cv-p2-ach-h,
+  .cv-p2-int-h,
+  .cv-p2-contact-h {
+    margin: 0;
+    padding: 1.25rem 1.25rem 0.5rem;
+  }
+
+  .cv-p1-exec {
+    position: static !important;
+    top: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: auto !important;
+    padding: 0 1.25rem;
+  }
+
+  .cv-p1-skills {
+    position: static !important;
+    top: auto !important;
+    max-width: none;
+    padding: 0 1.25rem;
+  }
+
+  .cv-p1-skills-h {
+    position: static !important;
+    top: auto !important;
+  }
+
+  .cv-sidebar-line {
+    white-space: normal;
+    font-size: 16px !important;
+    line-height: 1.5 !important;
+  }
+
+  .cv-p2-ach,
+  .cv-p2-contact {
+    width: auto !important;
+    padding: 0 1.25rem 1.25rem;
   }
 
   .cv-side-text,
