@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#21cdb4">
+    <title>Contact — Kehinde Ogunde</title>
+    <meta name="description" content="Contact Kehinde Ogunde, Software Engineer.">
+    <meta name="author" content="Kehinde Ogunde">
+    <link rel="canonical" href="https://kehindeogunde.com/contact/">
+    <link rel="icon" href="../assets/favicon.ico" sizes="any">
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body class="contact-page">
+    <a class="skip" href="#contact-form">Skip to form</a>
+    <header class="site-bar">
+      <a href="../">Home</a>
+      <span>Contact</span>
+      <a href="../assets/Kehinde-Ogunde-CV.pdf" download="Kehinde-Ogunde-CV.pdf">Download CV (PDF)</a>
+    </header>
+
+    <main class="contact-main">
+      <div class="contact-card" aria-labelledby="contact-title">
+        <h1 id="contact-title">Contact Kehinde</h1>
+        <p class="lede">Send a message and it will be delivered to my inbox. Fields marked below are required.</p>
+        <form id="contact-form" class="contact-form" action="https://formsubmit.co/kehindeogundeca23@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New message from kehindeogunde.com">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off">
+          <input type="hidden" name="_next" value="https://kehindeogunde.com/contact/?sent=1">
+          <label>
+            Name
+            <input type="text" name="name" required autocomplete="name">
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" required autocomplete="email">
+          </label>
+          <label>
+            Message
+            <textarea name="message" required></textarea>
+          </label>
+          <button type="submit">Send message</button>
+        </form>
+        <p class="form-note">Delivered via FormSubmit (no backend on GitHub Pages). The first submission triggers a one-time activation email to kehindeogundeca23@gmail.com — click the link in that email to enable delivery.</p>
+      </div>
+    </main>
+
+    <script data-goatcounter="https://kehindeogunde.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  </body>
+</html>
