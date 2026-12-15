@@ -60,6 +60,8 @@ async function main() {
   await mobilePage.goto(baseUrl, { waitUntil: "networkidle" });
   await mobilePage.evaluate(() => document.fonts.ready);
   await mobilePage.waitForTimeout(400);
+  const heroSitePath = path.join(outDir, "mobile-hero-site-390.png");
+  await mobilePage.locator(".cv-mobile-hero-art").screenshot({ path: heroSitePath });
   await mobilePage.screenshot({ path: path.join(outDir, "portfolio-mobile-390.png"), fullPage: true });
 
   const mobile360 = await browser.newContext({
@@ -76,6 +78,17 @@ async function main() {
   await mobile.close();
 
   await browser.close();
+
+  const { spawnSync } = await import("child_process");
+  const cmp = spawnSync(
+    "python3",
+    [path.join(__dirname, "build-mobile-hero-comparison.py"), outDir, path.join(root, "assets/mobile-cv/hero-page1.png")],
+    { stdio: "inherit", cwd: root },
+  );
+  if (cmp.status !== 0) {
+    console.warn("Hero comparison image skipped (build-mobile-hero-comparison.py failed)");
+  }
+
   console.log("Done:", outDir);
 }
 
