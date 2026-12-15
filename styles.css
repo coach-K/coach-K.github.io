@@ -118,6 +118,13 @@ img {
   text-decoration: underline;
 }
 
+.site-chrome-link--active {
+  color: var(--cv-coral);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: default;
+}
+
 .cv-stage {
   display: flex;
   flex-direction: column;
@@ -204,12 +211,6 @@ img {
     z-index: 20 !important;
     isolation: isolate;
     pointer-events: none;
-  }
-
-  .cv-edu-cover {
-    position: absolute;
-    background: #fff;
-    z-index: 1;
   }
 
   .cv-edu-patch .cv-edu-flow,
@@ -448,18 +449,36 @@ img {
 }
 
 /* Contact form page */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .contact-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1rem;
   background: #e8ebed;
 }
 
+.contact-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 35rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
 .contact-card {
-  width: min(100%, 28rem);
+  width: 100%;
   padding: 2rem 1.75rem;
   background: var(--cv-white);
   border-radius: 1rem;
@@ -472,6 +491,7 @@ img {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--cv-coral);
+  text-align: center;
 }
 
 .contact-card .lede {
@@ -479,6 +499,28 @@ img {
   font-size: 0.9rem;
   font-weight: 300;
   color: var(--cv-body);
+  text-align: center;
+}
+
+.contact-status {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 0.35rem;
+  text-align: center;
+}
+
+.contact-status--success {
+  color: #0d5c52;
+  background: rgb(33 205 180 / 18%);
+  border: 1px solid rgb(33 205 180 / 45%);
+}
+
+.contact-status--error {
+  color: #8a2a18;
+  background: rgb(236 81 54 / 12%);
+  border: 1px solid rgb(236 81 54 / 35%);
 }
 
 .contact-form label {
@@ -543,12 +585,9 @@ img {
   outline-offset: 2px;
 }
 
-.form-note {
-  margin: 1rem 0 0;
-  font-size: 0.75rem;
-  font-weight: 300;
-  color: var(--cv-body);
-  text-align: center;
+.contact-form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .contact-page .site-chrome {

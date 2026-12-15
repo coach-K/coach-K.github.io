@@ -522,7 +522,7 @@ font-family:"Poppins",system-ui,sans-serif!important;
 text-decoration:none!important;
 }
 #pf2 .cv-edu-flow{
-position:absolute;left:294.19px;top:317.00px;width:304.39px;
+position:absolute;left:294.19px;top:317.00px;width:304.39px;height:452.00px;
 margin:0;padding:0;overflow:visible;z-index:2;
 }
 #pf2 .cv-edu-flow-inner{
@@ -536,9 +536,9 @@ text-rendering:geometricPrecision;
 --cv-g-sec-role:48.00px;
 --cv-g-meta-bul:32.00px;
 --cv-g-bul-item:0.00px;
---cv-g-sec-block:104.00px;
---cv-g-nest-role:32.00px;
---cv-g-role-bul:48.00px;
+--cv-g-sec-block:96.00px;
+--cv-g-nest-role:16.00px;
+--cv-g-role-bul:40.00px;
 }
 #pf2 .cv-edu-sec{
 margin:0 0 var(--cv-g-sec-role) 0;padding:0;
@@ -575,6 +575,13 @@ width:10.00px;height:10.00px;border-radius:50%;
 background:rgb(80,89,91);transform:translate(-50%,-50%);
 }
 #pf2 .cv-edu-role.cv-edu-role--nest{margin-top:var(--cv-g-nest-role);margin-bottom:var(--cv-g-role-bul);}
+#pf2 .cv-edu-bul.cv-edu-bul--nest,
+#pf2 .cv-edu-sec--block ~ .cv-edu-bul{
+padding-right:112.00px;box-sizing:border-box;
+}
+#pf2 .cv-edu-bul.cv-edu-bul--nest{
+padding-right:144.00px;
+}
 #pf2 .cv-edu-measure{
 position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
 pointer-events:none;visibility:hidden;margin:0;padding:0;
@@ -588,6 +595,3 @@ transform:scale(0.25);transform-origin:0 0;width:1217.56px;
 #pf2 .cv-edu-measure .cv-edu-bul li{margin:0;}
 #pf2 .bi{z-index:0!important;}
 #pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;pointer-events:none;}
-#pf2 .cv-edu-cover{z-index:1;}
-#pf2 .c.x1.y73.w11.he{display:none!important;}
-#pf2 .c.x0.y6a.w10.h1d{display:none!important;}

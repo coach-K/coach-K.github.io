@@ -51,6 +51,21 @@ async function main() {
   await desktop.locator(".page-1 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page1-crop-1440.png") });
   await desktop.locator(".page-2 .cv-page-inner").screenshot({ path: path.join(outDir, "site-page2-crop-1440.png") });
 
+  const page2Inner = await desktop.locator(".page-2 .cv-page-inner").boundingBox();
+  if (page2Inner) {
+    const bottomTop = page2Inner.y + page2Inner.height * 0.62;
+    const bottomHeight = page2Inner.height * 0.38;
+    await desktop.screenshot({
+      path: path.join(outDir, "page2-bottom-1440.png"),
+      clip: {
+        x: page2Inner.x,
+        y: bottomTop,
+        width: page2Inner.width,
+        height: Math.ceil(bottomHeight),
+      },
+    });
+  }
+
   await desktop.locator(".page-2").scrollIntoViewIfNeeded();
   await desktop.waitForTimeout(200);
   const eduClip1440 = await desktop.locator(".page-2 .cv-page-inner").boundingBox();
@@ -161,6 +176,10 @@ async function main() {
 
   await zoomCtx.close();
 
+  await desktop.goto(`${baseUrl}contact/`, { waitUntil: "networkidle" });
+  await desktop.waitForTimeout(300);
+  await desktop.screenshot({ path: path.join(outDir, "contact-1440.png"), fullPage: true });
+
   await desktop.close();
 
   const mobile = await browser.newContext({
@@ -174,6 +193,9 @@ async function main() {
   const heroSitePath = path.join(outDir, "mobile-hero-site-390.png");
   await mobilePage.locator(".cv-mobile-hero-art").screenshot({ path: heroSitePath });
   await mobilePage.screenshot({ path: path.join(outDir, "portfolio-mobile-390.png"), fullPage: true });
+  await mobilePage.goto(`${baseUrl}contact/`, { waitUntil: "networkidle" });
+  await mobilePage.waitForTimeout(300);
+  await mobilePage.screenshot({ path: path.join(outDir, "contact-390.png"), fullPage: true });
 
   const topClip390 = await mobilePage.evaluate(() => {
     const prose = document.querySelector(".cv-mobile-panel-prose--center");

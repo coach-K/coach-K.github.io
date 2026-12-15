@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import html
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,9 +46,9 @@ GAP_META_SEC = 24.0
 GAP_SEC_ROLE = 12.0
 GAP_META_BUL = 8.0  # halved — matches Keztrip meta → first bullet
 GAP_BUL_ITEM = 0.0
-GAP_SEC_BLOCK = 26.0
-GAP_NEST_ROLE = 8.0
-GAP_ROLE_BUL = 12.0
+GAP_SEC_BLOCK = 24.0
+GAP_NEST_ROLE = 4.0
+GAP_ROLE_BUL = 10.0
 BULLET_TEXT_INDENT = (306.41 - X_COL) * INNER
 BULLET_GLYPH_LEFT = (300.0 - X_COL) * INNER
 BULLET_DOT = 2.5 * INNER
@@ -55,12 +57,21 @@ BULLET_DOT = 2.5 * INNER
 def _px(page_px: float) -> float:
     return page_px * INNER
 
+# Keep bottom-right bullets left of the yellow arc (page px).
+NEST_BULLET_PAD_RIGHT = 36.0
+BULLET_TAIL_PAD_RIGHT = 28.0
 
-def _cover(left: float, top: float, w: float, h: float) -> str:
-    return (
-        f'<div class="cv-edu-cover" aria-hidden="true" style="left:{left:.2f}px;top:{top:.2f}px;'
-        f'width:{w:.2f}px;height:{h:.2f}px"></div>'
+
+def strip_legacy_pdf2html_education(html_text: str) -> str:
+    """Remove leftover pdf2htmlEX education/volunteer text (replaced by HTML patch)."""
+    html_text = re.sub(
+        r'<div class="t m0 x14 hd y(?:6[b-z]|7[0-2]|8[d-e]) ff6 fs5 fc1 sc0 ls0 ws0">[^<]*</div>\s*',
+        "",
+        html_text,
     )
+    html_text = re.sub(r'<div class="c x1 y73 w11 he"></div>\s*', "", html_text)
+    html_text = re.sub(r'<div class="c x0 y6a w10 h1d"></div>\s*', "", html_text)
+    return html_text
 
 
 def poppins_faces_css() -> str:
@@ -147,6 +158,13 @@ width:{BULLET_DOT:.2f}px;height:{BULLET_DOT:.2f}px;border-radius:50%;
 background:rgb(80,89,91);transform:translate(-50%,-50%);
 }}
 #pf2 .cv-edu-role.cv-edu-role--nest{{margin-top:var(--cv-g-nest-role);margin-bottom:var(--cv-g-role-bul);}}
+#pf2 .cv-edu-bul.cv-edu-bul--nest,
+#pf2 .cv-edu-sec--block ~ .cv-edu-bul{{
+padding-right:{_px(BULLET_TAIL_PAD_RIGHT):.2f}px;box-sizing:border-box;
+}}
+#pf2 .cv-edu-bul.cv-edu-bul--nest{{
+padding-right:{_px(NEST_BULLET_PAD_RIGHT):.2f}px;
+}}
 #pf2 .cv-edu-measure{{
 position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
 pointer-events:none;visibility:hidden;margin:0;padding:0;
@@ -198,11 +216,6 @@ def education_css_and_markup() -> tuple[str, str]:
         ["Fostered teamwork, creativity, and leadership skills."],
     ]
 
-    covers = [
-        _cover(286.0, 310.0, COL_W + 4.0, 205.0),
-        _cover(286.0, 498.0, COL_W + 4.0, 240.0),
-    ]
-
     flow = f"""
 <div class="cv-edu-flow"><div class="cv-edu-flow-inner">
 <p class="cv-edu-role">{_esc("MOSHOOD ABIOLA POLYTECHNIC")}</p>
@@ -216,7 +229,7 @@ def education_css_and_markup() -> tuple[str, str]:
 <p class="cv-edu-meta">{_esc("The Salvation Army Division, San Diego, USA | 2023")}</p>
 {_bul_list(vol_items)}
 <p class="cv-edu-role cv-edu-role--nest">{_esc("(OPEN SOURCE) NESTJS")}</p>
-<ul class="cv-edu-bul"><li>{_esc("File upload: memory buffering vs disk storage and file size limits for Multer (merged by NestJS creator Kamil Myśliwiec)")}</li></ul>
+<ul class="cv-edu-bul cv-edu-bul--nest"><li>{_esc("File upload: memory buffering vs disk storage and file size limits for Multer (merged by NestJS creator Kamil Myśliwiec)")}</li></ul>
 </div>
 <div class="cv-edu-measure" aria-hidden="true"><div class="cv-edu-measure-inner">
 <p class="cv-edu-sec" data-cv-ref="section">Mg</p>
@@ -231,15 +244,11 @@ def education_css_and_markup() -> tuple[str, str]:
         flow_layout_css(),
         "#pf2 .bi{z-index:0!important;}\n",
         "#pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;pointer-events:none;}\n",
-        "#pf2 .cv-edu-cover{z-index:1;}\n",
-        "#pf2 .c.x1.y73.w11.he{display:none!important;}\n",
-        "#pf2 .c.x0.y6a.w10.h1d{display:none!important;}\n",
     ]
 
     css = "/* cv-education-content-patch */\n" + "".join(css_chunks)
     inner = (
         '<!-- cv-edu-patch-begin --><div class="cv-edu-patch">'
-        + "".join(covers)
         + flow
         + "</div><!-- cv-edu-patch-end -->"
     )
@@ -297,13 +306,20 @@ def apply_embed_patch() -> None:
         return
     _, inner = education_css_and_markup()
     body = strip_patch_markup(EMBED_PAGE2.read_text(encoding="utf-8"))
+    body = strip_legacy_pdf2html_education(body)
     body = _insert_before_pc_close(body, inner)
     EMBED_PAGE2.write_text(body, encoding="utf-8")
+
+
+def apply_page2_no_text_background() -> None:
+    script = ROOT / "scripts/update-page2-no-text-background.py"
+    subprocess.check_call([sys.executable, str(script)], cwd=ROOT)
 
 
 def apply_all() -> None:
     apply_css_patch()
     apply_embed_patch()
+    apply_page2_no_text_background()
     print("Applied cv-education-content-patch to embed-page2.html and cv-pdf.css")
 
 
