@@ -4,8 +4,8 @@ Applied from build-cv-pdf-html.py so regeneration keeps owner content changes.
 Uses self-hosted Poppins (full glyphs) for patch text — pdf2htmlEX subset fonts miss
 letters that were not in the original PDF text.
 
-Typography matches pdf2htmlEX effective size: class font-size × .m0 scale (0.25),
-in the same 612×792 px coordinate space as .pc (before cv-scale.js viewport scale).
+Layout uses the same trick as pdf2htmlEX .t spans: 4× font metrics inside
+.cv-edu-flow-inner, then transform:scale(0.25) with transform-origin 0 0.
 """
 from __future__ import annotations
 
@@ -21,28 +21,39 @@ CSS_PATH = OUT / "cv-pdf.css"
 PAGE_W = 612.0
 PAGE_H = 792.0
 X_COL = 294.19
-COL_W = PAGE_W - X_COL
+# Keztrip bullet column (PDF page 2, top-origin).
+BULLET_TEXT_RIGHT = 598.58
+COL_W = BULLET_TEXT_RIGHT - X_COL
 FLOW_TOP = 317.0
+# Reserve painted area (page px) so scaled inner + element screenshots stay visible.
+FLOW_BOX_H = 452.0
 
-# pdf2htmlEX fs* font-size × 0.25 → page px (Poppins weights from Canva PDF).
-FS_SEC = 60.197997 * 0.25
-FS_ROLE = 52.662664 * 0.25
-FS_META = 45.155553 * 0.25
-FS_BUL = 37.619998 * 0.25
-LH_BUL = 13.5
+PDF_SCALE = 0.25
+INNER = 1.0 / PDF_SCALE  # 4×
 
-# Vertical rhythm from Canva PDF page 2 (top-origin px between line tops).
-GAP_ROLE_META = 7.0  # ~20.1px role-top → meta-top with line-height 1
-GAP_META_SEC = 24.0  # section heading breathing (≈ SCHOOLS → first role)
+# pdf2htmlEX fs* sizes (pre-transform), same as cv-pdf.css.
+FS_SEC = 60.197997
+FS_ROLE = 52.662664
+FS_META = 45.155553
+FS_BUL = 37.619998
+LH_BUL = 13.5 * INNER
+
+# Vertical rhythm in page px (pre-transform); multiplied inside inner.
+GAP_ROLE_META = 7.0
+GAP_META_SEC = 24.0
 GAP_SEC_ROLE = 12.0
-GAP_META_BUL = 16.0
+GAP_META_BUL = 8.0  # halved — matches Keztrip meta → first bullet
 GAP_BUL_ITEM = 0.0
 GAP_SEC_BLOCK = 26.0
 GAP_NEST_ROLE = 8.0
 GAP_ROLE_BUL = 12.0
-BULLET_TEXT_INDENT = 306.41 - X_COL
-BULLET_GLYPH_LEFT = 300.0 - X_COL
-BULLET_DOT = 2.5
+BULLET_TEXT_INDENT = (306.41 - X_COL) * INNER
+BULLET_GLYPH_LEFT = (300.0 - X_COL) * INNER
+BULLET_DOT = 2.5 * INNER
+
+
+def _px(page_px: float) -> float:
+    return page_px * INNER
 
 
 def _cover(left: float, top: float, w: float, h: float) -> str:
@@ -68,29 +79,38 @@ src:url("../fonts/poppins-latin-700.woff2") format("woff2");}
 
 
 def flow_layout_css() -> str:
+    inner_w = COL_W * INNER
     return f"""
 #pf2 .cv-edu-flow,
-#pf2 .cv-edu-flow *{{
+#pf2 .cv-edu-flow-inner,
+#pf2 .cv-edu-flow-inner *{{
 letter-spacing:0!important;word-spacing:normal!important;
 font-kerning:normal!important;font-feature-settings:normal!important;
 font-variant-ligatures:normal!important;font-variant-numeric:normal!important;
 -moz-font-feature-settings:normal!important;-webkit-font-feature-settings:normal!important;
-text-rendering:auto!important;white-space:normal!important;unicode-bidi:normal!important;
+white-space:normal!important;unicode-bidi:normal!important;
 text-align:left!important;font-synthesis:none!important;
 font-family:"Poppins",system-ui,sans-serif!important;
 text-decoration:none!important;
 }}
 #pf2 .cv-edu-flow{{
-position:absolute;left:{X_COL:.2f}px;top:{FLOW_TOP:.2f}px;width:{COL_W:.2f}px;
-box-sizing:border-box;margin:0;padding:0;
---cv-g-role-meta:{GAP_ROLE_META:.2f}px;
---cv-g-meta-sec:{GAP_META_SEC:.2f}px;
---cv-g-sec-role:{GAP_SEC_ROLE:.2f}px;
---cv-g-meta-bul:{GAP_META_BUL:.2f}px;
---cv-g-bul-item:{GAP_BUL_ITEM:.2f}px;
---cv-g-sec-block:{GAP_SEC_BLOCK:.2f}px;
---cv-g-nest-role:{GAP_NEST_ROLE:.2f}px;
---cv-g-role-bul:{GAP_ROLE_BUL:.2f}px;
+position:absolute;left:{X_COL:.2f}px;top:{FLOW_TOP:.2f}px;width:{COL_W:.2f}px;height:{FLOW_BOX_H:.2f}px;
+margin:0;padding:0;overflow:visible;z-index:2;
+}}
+#pf2 .cv-edu-flow-inner{{
+position:absolute;left:0;top:0;width:{inner_w:.2f}px;
+transform:scale({PDF_SCALE});transform-origin:0 0;
+-moz-transform:scale({PDF_SCALE});-moz-transform-origin:0 0;
+-webkit-transform:scale({PDF_SCALE});-webkit-transform-origin:0 0;
+text-rendering:geometricPrecision;
+--cv-g-role-meta:{_px(GAP_ROLE_META):.2f}px;
+--cv-g-meta-sec:{_px(GAP_META_SEC):.2f}px;
+--cv-g-sec-role:{_px(GAP_SEC_ROLE):.2f}px;
+--cv-g-meta-bul:{_px(GAP_META_BUL):.2f}px;
+--cv-g-bul-item:{_px(GAP_BUL_ITEM):.2f}px;
+--cv-g-sec-block:{_px(GAP_SEC_BLOCK):.2f}px;
+--cv-g-nest-role:{_px(GAP_NEST_ROLE):.2f}px;
+--cv-g-role-bul:{_px(GAP_ROLE_BUL):.2f}px;
 }}
 #pf2 .cv-edu-sec{{
 margin:0 0 var(--cv-g-sec-role) 0;padding:0;
@@ -124,21 +144,20 @@ color:rgb(80,89,91);
 #pf2 .cv-edu-bul li::before{{
 content:"";position:absolute;left:{BULLET_GLYPH_LEFT:.2f}px;top:{LH_BUL * 0.5:.2f}px;
 width:{BULLET_DOT:.2f}px;height:{BULLET_DOT:.2f}px;border-radius:50%;
-background:currentColor;transform:translate(-50%,-50%);
+background:rgb(80,89,91);transform:translate(-50%,-50%);
 }}
 #pf2 .cv-edu-role.cv-edu-role--nest{{margin-top:var(--cv-g-nest-role);margin-bottom:var(--cv-g-role-bul);}}
 #pf2 .cv-edu-measure{{
 position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
-pointer-events:none;visibility:hidden;white-space:nowrap;margin:0;padding:0;
+pointer-events:none;visibility:hidden;margin:0;padding:0;
+}}
+#pf2 .cv-edu-measure-inner{{
+transform:scale({PDF_SCALE});transform-origin:0 0;width:{inner_w:.2f}px;
 }}
 #pf2 .cv-edu-measure .cv-edu-sec,
 #pf2 .cv-edu-measure .cv-edu-role,
 #pf2 .cv-edu-measure .cv-edu-meta,
 #pf2 .cv-edu-measure .cv-edu-bul li{{margin:0;}}
-#pf2 .cv-edu-measure .t.cv-edu-pdf-ref{{
-position:relative!important;font-family:"Poppins",system-ui,sans-serif!important;
-transform:matrix(0.25,0,0,0.25,0,0)!important;transform-origin:0 100%!important;
-}}
 """
 
 
@@ -180,12 +199,12 @@ def education_css_and_markup() -> tuple[str, str]:
     ]
 
     covers = [
-        _cover(286.0, 310.0, 322.0, 205.0),
-        _cover(286.0, 498.0, 322.0, 240.0),
+        _cover(286.0, 310.0, COL_W + 4.0, 205.0),
+        _cover(286.0, 498.0, COL_W + 4.0, 240.0),
     ]
 
     flow = f"""
-<div class="cv-edu-flow">
+<div class="cv-edu-flow"><div class="cv-edu-flow-inner">
 <p class="cv-edu-role">{_esc("MOSHOOD ABIOLA POLYTECHNIC")}</p>
 <p class="cv-edu-meta">{_esc("Computer Science | 2011 - 2013")}</p>
 <p class="cv-edu-sec">{_esc("INSTITUTIONS AND FELLOWSHIP")}</p>
@@ -198,13 +217,13 @@ def education_css_and_markup() -> tuple[str, str]:
 {_bul_list(vol_items)}
 <p class="cv-edu-role cv-edu-role--nest">{_esc("(OPEN SOURCE) NESTJS")}</p>
 <ul class="cv-edu-bul"><li>{_esc("File upload: memory buffering vs disk storage and file size limits for Multer (merged by NestJS creator Kamil Myśliwiec)")}</li></ul>
-<div class="cv-edu-measure" aria-hidden="true">
-<div class="t m0 ff2 fs1 fc0 cv-edu-pdf-ref" data-cv-ref="section">Mg</div>
-<div class="t m0 ff2 fs3 fc2 cv-edu-pdf-ref" data-cv-ref="role">Mg</div>
-<div class="t m0 ff2 fs2 fc1 cv-edu-pdf-ref" data-cv-ref="meta">Mg</div>
-<div class="t m0 x14 ff6 fs5 fc1 cv-edu-pdf-ref" data-cv-ref="bullet">Mg</div>
 </div>
-</div>
+<div class="cv-edu-measure" aria-hidden="true"><div class="cv-edu-measure-inner">
+<p class="cv-edu-sec" data-cv-ref="section">Mg</p>
+<p class="cv-edu-role" data-cv-ref="role">Mg</p>
+<p class="cv-edu-meta" data-cv-ref="meta">Mg</p>
+<ul class="cv-edu-bul"><li data-cv-ref="bullet">Mg</li></ul>
+</div></div></div>
 """
 
     css_chunks = [
@@ -213,7 +232,6 @@ def education_css_and_markup() -> tuple[str, str]:
         "#pf2 .bi{z-index:0!important;}\n",
         "#pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;pointer-events:none;}\n",
         "#pf2 .cv-edu-cover{z-index:1;}\n",
-        "#pf2 .cv-edu-flow{z-index:2;}\n",
         "#pf2 .c.x1.y73.w11.he{display:none!important;}\n",
         "#pf2 .c.x0.y6a.w10.h1d{display:none!important;}\n",
     ]

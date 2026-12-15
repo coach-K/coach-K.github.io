@@ -510,31 +510,39 @@ src:url("../fonts/poppins-latin-600.woff2") format("woff2");}
 src:url("../fonts/poppins-latin-700.woff2") format("woff2");}
 
 #pf2 .cv-edu-flow,
-#pf2 .cv-edu-flow *{
+#pf2 .cv-edu-flow-inner,
+#pf2 .cv-edu-flow-inner *{
 letter-spacing:0!important;word-spacing:normal!important;
 font-kerning:normal!important;font-feature-settings:normal!important;
 font-variant-ligatures:normal!important;font-variant-numeric:normal!important;
 -moz-font-feature-settings:normal!important;-webkit-font-feature-settings:normal!important;
-text-rendering:auto!important;white-space:normal!important;unicode-bidi:normal!important;
+white-space:normal!important;unicode-bidi:normal!important;
 text-align:left!important;font-synthesis:none!important;
 font-family:"Poppins",system-ui,sans-serif!important;
 text-decoration:none!important;
 }
 #pf2 .cv-edu-flow{
-position:absolute;left:294.19px;top:317.00px;width:317.81px;
-box-sizing:border-box;margin:0;padding:0;
---cv-g-role-meta:7.00px;
---cv-g-meta-sec:24.00px;
---cv-g-sec-role:12.00px;
---cv-g-meta-bul:16.00px;
+position:absolute;left:294.19px;top:317.00px;width:304.39px;
+margin:0;padding:0;overflow:visible;z-index:2;
+}
+#pf2 .cv-edu-flow-inner{
+position:absolute;left:0;top:0;width:1217.56px;
+transform:scale(0.25);transform-origin:0 0;
+-moz-transform:scale(0.25);-moz-transform-origin:0 0;
+-webkit-transform:scale(0.25);-webkit-transform-origin:0 0;
+text-rendering:geometricPrecision;
+--cv-g-role-meta:28.00px;
+--cv-g-meta-sec:96.00px;
+--cv-g-sec-role:48.00px;
+--cv-g-meta-bul:32.00px;
 --cv-g-bul-item:0.00px;
---cv-g-sec-block:26.00px;
---cv-g-nest-role:8.00px;
---cv-g-role-bul:12.00px;
+--cv-g-sec-block:104.00px;
+--cv-g-nest-role:32.00px;
+--cv-g-role-bul:48.00px;
 }
 #pf2 .cv-edu-sec{
 margin:0 0 var(--cv-g-sec-role) 0;padding:0;
-font-weight:700;font-size:15.0495px;line-height:1;
+font-weight:700;font-size:60.1980px;line-height:1;
 color:rgb(236,81,54);
 }
 #pf2 .cv-edu-sec.cv-edu-sec--block{margin-top:var(--cv-g-sec-block);}
@@ -544,12 +552,12 @@ margin-top:var(--cv-g-meta-sec);margin-bottom:var(--cv-g-sec-role);
 #pf2 .cv-edu-meta:has(+ .cv-edu-sec){margin-bottom:0;}
 #pf2 .cv-edu-role{
 margin:0 0 var(--cv-g-role-meta) 0;padding:0;
-font-weight:500;font-size:13.1657px;line-height:1;
+font-weight:500;font-size:52.6627px;line-height:1;
 color:rgb(33,205,180);
 }
 #pf2 .cv-edu-meta{
 margin:0 0 var(--cv-g-meta-bul) 0;padding:0;
-font-weight:500;font-size:11.2889px;line-height:1;
+font-weight:500;font-size:45.1556px;line-height:1;
 color:rgb(80,89,91);
 }
 #pf2 .cv-edu-bul{
@@ -557,31 +565,29 @@ margin:0;padding:0;list-style:none;
 }
 #pf2 .cv-edu-bul li{
 position:relative;margin:0 0 var(--cv-g-bul-item) 0;
-padding:0 0 0 12.22px;text-indent:0;
-font-weight:300;font-size:9.4050px;line-height:13.50px;
+padding:0 0 0 48.88px;text-indent:0;
+font-weight:300;font-size:37.6200px;line-height:54.00px;
 color:rgb(80,89,91);
 }
 #pf2 .cv-edu-bul li::before{
-content:"";position:absolute;left:5.81px;top:6.75px;
-width:2.50px;height:2.50px;border-radius:50%;
-background:currentColor;transform:translate(-50%,-50%);
+content:"";position:absolute;left:23.24px;top:27.00px;
+width:10.00px;height:10.00px;border-radius:50%;
+background:rgb(80,89,91);transform:translate(-50%,-50%);
 }
 #pf2 .cv-edu-role.cv-edu-role--nest{margin-top:var(--cv-g-nest-role);margin-bottom:var(--cv-g-role-bul);}
 #pf2 .cv-edu-measure{
 position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;
-pointer-events:none;visibility:hidden;white-space:nowrap;margin:0;padding:0;
+pointer-events:none;visibility:hidden;margin:0;padding:0;
+}
+#pf2 .cv-edu-measure-inner{
+transform:scale(0.25);transform-origin:0 0;width:1217.56px;
 }
 #pf2 .cv-edu-measure .cv-edu-sec,
 #pf2 .cv-edu-measure .cv-edu-role,
 #pf2 .cv-edu-measure .cv-edu-meta,
 #pf2 .cv-edu-measure .cv-edu-bul li{margin:0;}
-#pf2 .cv-edu-measure .t.cv-edu-pdf-ref{
-position:relative!important;font-family:"Poppins",system-ui,sans-serif!important;
-transform:matrix(0.25,0,0,0.25,0,0)!important;transform-origin:0 100%!important;
-}
 #pf2 .bi{z-index:0!important;}
 #pf2 .cv-edu-patch{z-index:20!important;isolation:isolate;pointer-events:none;}
 #pf2 .cv-edu-cover{z-index:1;}
-#pf2 .cv-edu-flow{z-index:2;}
 #pf2 .c.x1.y73.w11.he{display:none!important;}
 #pf2 .c.x0.y6a.w10.h1d{display:none!important;}

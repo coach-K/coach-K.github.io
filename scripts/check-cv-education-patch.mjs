@@ -56,7 +56,10 @@ async function runCheck(page, viewport) {
 
       function naturalPoppinsWidth(el, text, scale) {
         const s = getComputedStyle(el);
-        const host = inner.querySelector(".cv-edu-flow") || inner;
+        const host =
+          inner.querySelector("#pf2 .cv-edu-flow-inner") ||
+          inner.querySelector(".cv-edu-flow") ||
+          inner;
         const m = document.createElement("span");
         m.textContent = text;
         m.style.cssText = [
@@ -83,18 +86,20 @@ async function runCheck(page, viewport) {
       const errors = [];
       const pf2 = document.querySelector("#pf2");
       const inner = document.querySelector(".page-2 .cv-page-inner");
-      const flow = document.querySelector("#pf2 .cv-edu-flow");
-      if (!pf2 || !inner || !flow) {
+      const flowOuter = document.querySelector("#pf2 .cv-edu-flow");
+      const flow = flowOuter?.querySelector(".cv-edu-flow-inner") || flowOuter;
+      if (!pf2 || !inner || !flowOuter || !flow) {
         errors.push("missing #pf2, page-2 inner, or .cv-edu-flow");
         return { errors };
       }
 
       const innerRect = inner.getBoundingClientRect();
       const scale = innerRect.width / 612;
+      const bulletRightPage = 598.58;
 
-      const flowRect = flow.getBoundingClientRect();
-      const colLeft = flowRect.left;
-      const colRight = flowRect.right;
+      const flowOuterRect = flowOuter.getBoundingClientRect();
+      const colLeft = flowOuterRect.left;
+      const colRight = flowOuterRect.left + (bulletRightPage - 294.19) * scale;
       const pageBottom = innerRect.top + 792 * scale;
 
       const flowKids = [...flow.querySelectorAll(":scope > *:not(.cv-edu-measure)")];
@@ -136,7 +141,9 @@ async function runCheck(page, viewport) {
         }
       }
 
-      const measure = flow.querySelector(".cv-edu-measure");
+      const measure =
+        flowOuter.querySelector(".cv-edu-measure")?.querySelector(".cv-edu-measure-inner") ||
+        flow.querySelector(".cv-edu-measure");
       const refMap = {
         section: measure?.querySelector('[data-cv-ref="section"]'),
         role: measure?.querySelector('[data-cv-ref="role"]'),
@@ -172,7 +179,11 @@ async function runCheck(page, viewport) {
         }
       }
 
-      const flowBottomPage = (flowRect.bottom - innerRect.top) / scale;
+      let maxBottom = innerRect.top;
+      for (const el of allPatch) {
+        maxBottom = Math.max(maxBottom, el.getBoundingClientRect().bottom);
+      }
+      const flowBottomPage = (maxBottom - innerRect.top) / scale;
 
       const metaSample = flow.querySelector(":scope > .cv-edu-meta");
       if (metaSample) {

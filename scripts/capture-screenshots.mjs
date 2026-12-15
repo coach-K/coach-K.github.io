@@ -78,13 +78,87 @@ async function main() {
   await applyCvScale(zoomPage);
   await zoomPage.locator(".page-2").scrollIntoViewIfNeeded();
   await zoomPage.waitForTimeout(400);
-  const flowShot = zoomPage.locator("#pf2 .cv-edu-flow");
-  if (await flowShot.count()) {
-    await flowShot.screenshot({
+  const eduFlowClip = await zoomPage.evaluate(() => {
+    const inner = document.querySelector(".page-2 .cv-page-inner");
+    if (!inner) return null;
+    const r = inner.getBoundingClientRect();
+    const scale = r.width / 612;
+    const pad = 10 * scale;
+    const left = 294.19;
+    const top = 317;
+    const width = 304.39;
+    const height = 452;
+    return {
+      x: r.left + left * scale - pad,
+      y: r.top + top * scale - pad,
+      width: width * scale + pad * 2,
+      height: height * scale + pad * 2,
+    };
+  });
+  if (eduFlowClip) {
+    await zoomPage.screenshot({
       path: path.join(outDir, "education-zoom-1440.png"),
-      animations: "disabled",
+      clip: eduFlowClip,
     });
   }
+
+  const compareClips = await zoomPage.evaluate(() => {
+    const inner = document.querySelector(".page-2 .cv-page-inner");
+    if (!inner) return null;
+    const scale = inner.getBoundingClientRect().width / 612;
+    const box = (left, top, width, height) => {
+      const r = inner.getBoundingClientRect();
+      return {
+        x: r.left + left * scale,
+        y: r.top + top * scale,
+        width: width * scale,
+        height: height * scale,
+      };
+    };
+    const andelaLi = document.querySelector("#pf2 .cv-edu-bul li");
+    const andela = andelaLi?.getBoundingClientRect();
+    const andelaClip = andela
+      ? {
+          x: andela.x - 12 * scale,
+          y: andela.y - 8 * scale,
+          width: andela.width + 24 * scale,
+          height: andela.height * 4 + 16 * scale,
+        }
+      : null;
+    return {
+      keztrip: box(286, 138, 316, 92),
+      andela: andelaClip,
+    };
+  });
+  if (compareClips?.keztrip && compareClips?.andela) {
+    const ktPath = path.join(outDir, "_keztrip-bul-tmp.png");
+    const adPath = path.join(outDir, "_andela-bul-tmp.png");
+    await zoomPage.screenshot({ path: ktPath, clip: compareClips.keztrip });
+    await zoomPage.screenshot({ path: adPath, clip: compareClips.andela });
+    const { spawnSync } = await import("child_process");
+    const stitch = spawnSync(
+      "python3",
+      [
+        path.join(__dirname, "stitch-side-by-side.py"),
+        ktPath,
+        adPath,
+        path.join(outDir, "keztrip-vs-andela-zoom.png"),
+      ],
+      { stdio: "inherit", cwd: root },
+    );
+    if (stitch.status !== 0) {
+      console.warn("keztrip-vs-andela-zoom.png stitch skipped");
+    } else {
+      const { unlinkSync } = await import("fs");
+      try {
+        unlinkSync(ktPath);
+        unlinkSync(adPath);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
   await zoomCtx.close();
 
   await desktop.close();
